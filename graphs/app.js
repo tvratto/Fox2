@@ -829,6 +829,8 @@
 
   async function dropDayTag(drag,minute){
     if(tagSaving||drag.date!==selectedTodayDate) return;
+    var removing=minute===null;
+    if(removing&&drag.index===null) return;
     if(drag.index===null&&drag.tag[0]==='✏️'){
       if(!tagRows.has(drag.date)){
         try{await (tagLoads.get(drag.date)||refreshDayTags(drag.date));}catch(error){return;}
@@ -844,10 +846,10 @@
       var event=drag.index===null?{icon:drag.tag[0],name:drag.tag[1]}:row&&row.events[drag.index];
       if(!event||event.minute===minute) return;
       showTagStatus('');
-      var saved=await persistDayTag(drag.date,row,drag.index,Object.assign({},event,{minute:minute}));
+      var saved=await persistDayTag(drag.date,row,drag.index,removing?null:Object.assign({},event,{minute:minute}));
       if(!saved&&drag.date===selectedTodayDate) showTagStatus('These tags changed elsewhere. Please try again.');
     }catch(error){
-      if(drag.date===selectedTodayDate) showTagStatus('This tag couldn’t be saved. Please try again.');
+      if(drag.date===selectedTodayDate) showTagStatus(removing?'This tag couldn’t be removed. Please try again.':'This tag couldn’t be saved. Please try again.');
     }finally{tagSaving=false;}
   }
 
@@ -875,22 +877,40 @@
       drag.source.classList.remove('is-tag-dragging');
       drag=null;ghost.hidden=true;cursor.hidden=true;line.classList.remove('is-target');
     }
+    function hidePlacedTagTime(){
+      var marker=plot.querySelector('.is-placed-time');
+      if(marker) marker.remove();
+    }
+    function showPlacedTagTime(minute){
+      hidePlacedTagTime();
+      var marker=document.createElement('div'),label=document.createElement('span');
+      marker.className='day-tag-cursor is-placed-time';
+      marker.style.left=todayPlotX(minute,100)+'%';
+      marker.setAttribute('aria-hidden','true');
+      label.textContent=formatTime(minute);
+      marker.appendChild(label);
+      plot.appendChild(marker);
+      setTimeout(function(){marker.remove();},1600);
+    }
     function updateDrag(x,y){
       ghost.style.left=x+'px';ghost.style.top=y+'px';
       var drop=dropLocation(x,y);
+      var removing=drag.index!==null&&!drop;
+      ghost.classList.toggle('is-removing',removing);
+      ghost.lastElementChild.textContent=removing?'Release to delete':drag.tag[1];
       cursor.hidden=!drop;line.classList.toggle('is-target',!!drop);
       if(!drop) return;
       cursor.style.left=drop.x+'px';cursor.style.top=drop.top+'px';cursor.style.height=drop.height+'px';
       cursor.firstElementChild.textContent=formatTime(drop.minute);
     }
     function startDrag(x,y){
+      hidePlacedTagTime();
       drag.active=true;drag.source.classList.add('is-tag-dragging');
       drag.source.style.touchAction='none';
       if(drag.kind==='pointer'){
         try{drag.source.setPointerCapture(drag.id);}catch(error){}
       }
       ghost.firstElementChild.textContent=drag.tag[0];
-      ghost.lastElementChild.textContent=drag.tag[1];
       ghost.hidden=false;updateDrag(x,y);
     }
     function press(target,point,id,kind){
@@ -912,7 +932,8 @@
       var dx=point.clientX-drag.x,dy=point.clientY-drag.y;
       if(!drag.active){
         var adx=Math.abs(dx),ady=Math.abs(dy);
-        if(Math.sqrt(adx*adx+ady*ady)<3) return;
+        var distance=Math.sqrt(adx*adx+ady*ady);
+        if(drag.index===null?distance<3:distance<=7) return;
         // October's tray starts a drag on upward motion and leaves sideways motion to native scrolling.
         if(drag.index===null&&!(ady>adx*.36&&dy<0)) return;
         if(event.cancelable) event.preventDefault();
@@ -929,6 +950,7 @@
       if(event.cancelable) event.preventDefault();
       suppressClickUntil=Date.now()+450;
       if(drop) dropDayTag(finished,drop.minute);
+      else if(finished.index!==null) dropDayTag(finished,null);
     }
     function findTouch(event){
       return Array.from(event.changedTouches).find(function(touch){return touch.identifier===drag.id;});
@@ -954,7 +976,12 @@
     window.addEventListener('blur',clearDrag);
     line.addEventListener('click',function(event){
       var button=event.target.closest('[data-tag-index]');
-      if(button&&Date.now()>=suppressClickUntil) openDayTagEditor(null,Number(button.dataset.tagIndex),null);
+      if(!button||Date.now()<suppressClickUntil) return;
+      var index=Number(button.dataset.tagIndex),row=tagRows.get(selectedTodayDate);
+      var placed=row&&row.events[index];
+      if(!placed) return;
+      if(placed.icon==='✏️') openDayTagEditor(null,index,null);
+      else showPlacedTagTime(placed.minute);
     });
     document.getElementById('day-tag-form').addEventListener('submit',function(event){event.preventDefault();saveDayTag(false);});
     document.getElementById('day-tag-remove').addEventListener('click',function(){saveDayTag(true);});
