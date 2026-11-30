@@ -131,6 +131,7 @@
         <input id="tracking-start" type="date" autocomplete="off" required>
       </label>
       <p class="form-note" id="tracking-form-note">FOX2 will compare the next 30 days with up to three earlier measured days.</p>
+      <p class="form-note" id="tracking-medication-test-note" hidden>In test mode, anyone with this FOX2 device ID can read the synced medication and dose.</p>
       <p class="form-note" id="tracking-form-error" role="status" hidden></p>
       <button class="primary-button" id="tracking-form-submit" type="submit" disabled>Add tracking</button>
     </form>
@@ -160,7 +161,7 @@
       </label>
       <label class="field" id="tracking-glp-other-field" hidden><span>Medication name</span><input type="text" id="tracking-glp-other" autocomplete="off" maxlength="80"></label>
       <label class="field"><span>Current dose</span><input type="text" id="tracking-glp-dose" autocomplete="off" maxlength="40" placeholder="Dose and unit from your label"></label>
-      <p class="form-note">Your medication and dose appear only in this browser. They won’t appear on another phone.</p>
+      <p class="form-note" id="tracking-glp-storage-note">Your medication and dose appear only in this browser. They won’t appear on another phone.</p>
       <button class="primary-button" id="tracking-glp-add" type="submit" disabled>Add medication</button>
     </form>
   </dialog>
@@ -224,6 +225,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261130-8"></script>
+  <script src="app.js?v=20261130-9"></script>
 </body>
 </html>
