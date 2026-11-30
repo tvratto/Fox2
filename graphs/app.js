@@ -1424,11 +1424,23 @@
       var custom=option.hasAttribute('data-tracking-custom');
       if(!custom) name.value=option.textContent.trim();
       setOpen(false);
-      name.focus();
-      name.setSelectionRange(custom?0:name.value.length,name.value.length);
+      if(custom){name.focus();name.select();}
+      else toggle.focus();
       updateStartFormButton();
     });
-    name.addEventListener('input',function(){setOpen(false);});
+    name.addEventListener('input',function(){
+      if(/[\r\n]/.test(name.value)){
+        var start=name.selectionStart,end=name.selectionEnd;
+        name.value=name.value.replace(/[\r\n]/g,' ');
+        name.setSelectionRange(start,end);
+      }
+      setOpen(false);
+    });
+    name.addEventListener('keydown',function(event){
+      if(event.key!=='Enter'||event.isComposing) return;
+      event.preventDefault();
+      name.form.requestSubmit();
+    });
     dialog.addEventListener('click',function(event){if(!field.contains(event.target)) setOpen(false);});
     dialog.addEventListener('keydown',function(event){
       if(event.key!=='Escape'||ideas.hidden) return;

@@ -72,7 +72,8 @@ h1,h2,p{margin-top:0}h1{margin-bottom:0;font-size:clamp(34px,8vw,52px);line-heig
 #start-form .field{min-inline-size:0}
 #start-form .field input{display:block;min-inline-size:0;max-inline-size:100%;font-size:16px}
 .tracking-name-entry{display:grid;grid-template-columns:minmax(0,1fr) 46px}
-#tracking-name{border-start-end-radius:0;border-end-end-radius:0}
+#tracking-name{display:block;width:100%;min-width:0;height:48px;padding:12px 13px;border:1px solid #383838;border-radius:12px 0 0 12px;background:#0b0b0b;color:#fff;font:inherit;font-size:16px;line-height:22px;white-space:pre;overflow:hidden;resize:none;outline:none}
+#tracking-name:focus{border-color:#888}
 .tracking-ideas-toggle{display:grid;place-items:center;padding:0;border:1px solid #383838;border-inline-start:0;border-radius:0 12px 12px 0;background:#171717;color:#c5c5c5}
 .tracking-ideas-toggle i{width:9px;height:9px;margin-block-start:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tracking-ideas-toggle[aria-expanded="true"] i{margin-block-start:4px;transform:rotate(225deg)}

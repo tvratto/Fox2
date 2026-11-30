@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261130-6">
+  <link rel="stylesheet" href="app.css?v=20261130-7">
 </head>
 <body>
   <div class="app-shell">
@@ -108,7 +108,7 @@
       <div class="field" id="tracking-name-field">
         <label for="tracking-name"><span>Your change</span></label>
         <div class="tracking-name-entry">
-          <input id="tracking-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="80" placeholder="Type your own change" required>
+          <textarea id="tracking-name" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80" placeholder="Type your own change" required></textarea>
           <button class="tracking-ideas-toggle" id="tracking-ideas-toggle" type="button" aria-label="Suggested changes" aria-expanded="false" aria-controls="tracking-ideas"><i aria-hidden="true"></i></button>
         </div>
         <ul class="tracking-ideas" id="tracking-ideas" aria-label="Suggested changes" hidden>
@@ -189,6 +189,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261130-6"></script>
+  <script src="app.js?v=20261130-7"></script>
 </body>
 </html>
