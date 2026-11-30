@@ -763,6 +763,7 @@
   }
 
   function openDayTagEditor(tag,index,minute){
+    if(tagSaving) return;
     var date=selectedTodayDate;
     if(!tagRows.has(date)){
       if(!tagLoads.has(date)) refreshDayTags(date);
@@ -783,80 +784,177 @@
     document.getElementById('day-tag-dialog').showModal();
   }
 
-  async function saveDayTag(remove){
-    if(!tagDraft||tagSaving) return;
-    var draft=tagDraft,dialog=document.getElementById('day-tag-dialog'),errorCopy=document.getElementById('day-tag-error');
-    var row=draft.row,events=row&&Array.isArray(row.events)?row.events.slice():[];
+  async function persistDayTag(date,row,index,event){
+    var events=row&&Array.isArray(row.events)?row.events.slice():[];
     var tray=row&&Array.isArray(row.tray_tags)?row.tray_tags.slice():[];
-    if(remove) events.splice(draft.index,1);
+    if(!event) events.splice(index,1);
     else{
-      var value=document.getElementById('day-tag-time').value.split(':').map(Number),minute=value[0]*60+value[1];
-      var event=Object.assign({},draft.event,{minute:minute});
-      if(event.icon==='✏️') event.note=document.getElementById('day-tag-note').value.trim();
-      if(draft.index===null) events.push(event);
-      else events[draft.index]=event;
+      if(index===null) events.push(event);
+      else events[index]=event;
       if(!tray.includes(event.icon)) tray.push(event.icon);
     }
     var payload={events:events,tray_tags:tray,updated_at:new Date().toISOString()};
-    var url=row?tagRowUrl(draft.date)+'&updated_at='+(row.updated_at?'eq.'+encodeURIComponent(row.updated_at):'is.null'):SUPABASE_URL+'/rest/v1/day_tags';
-    if(!row) Object.assign(payload,{device_id:deviceId,day_date:draft.date,note:''});
+    var url=row?tagRowUrl(date)+'&updated_at='+(row.updated_at?'eq.'+encodeURIComponent(row.updated_at):'is.null'):SUPABASE_URL+'/rest/v1/day_tags';
+    if(!row) Object.assign(payload,{device_id:deviceId,day_date:date,note:''});
+    var response=await fetch(url,{method:row?'PATCH':'POST',headers:headers({Prefer:'return=representation'}),body:JSON.stringify(payload)});
+    if(!response.ok&&response.status!==409) throw new Error('Tag write failed');
+    var saved=response.ok?await response.json():[];
+    if(!saved.length){
+      tagRows.delete(date);
+      await refreshDayTags(date);
+      return false;
+    }
+    tagRows.set(date,saved[0]);
+    if(selectedTodayDate===date) renderDayTagLine(document.getElementById('day-tag-line'),date);
+    return true;
+  }
+
+  async function saveDayTag(remove){
+    if(!tagDraft||tagSaving) return;
+    var draft=tagDraft,dialog=document.getElementById('day-tag-dialog'),errorCopy=document.getElementById('day-tag-error'),event=null;
+    if(!remove){
+      var value=document.getElementById('day-tag-time').value.split(':').map(Number);
+      event=Object.assign({},draft.event,{minute:value[0]*60+value[1]});
+      if(event.icon==='✏️') event.note=document.getElementById('day-tag-note').value.trim();
+    }
     var controls=[document.getElementById('day-tag-save'),document.getElementById('day-tag-remove'),document.getElementById('day-tag-close')];
     tagSaving=true;controls.forEach(function(button){button.disabled=true;});errorCopy.hidden=true;
     try{
-      var response=await fetch(url,{method:row?'PATCH':'POST',headers:headers({Prefer:'return=representation'}),body:JSON.stringify(payload)});
-      if(!response.ok&&response.status!==409) throw new Error('Tag write failed');
-      var saved=response.ok?await response.json():[];
-      if(!saved.length){
-        tagRows.delete(draft.date);
-        dialog.close();
-        await refreshDayTags(draft.date);
-        showTagStatus('These tags changed elsewhere. Please try again.');
-        return;
-      }
-      tagRows.set(draft.date,saved[0]);
-      if(selectedTodayDate===draft.date) renderDayTagLine(document.getElementById('day-tag-line'),draft.date);
+      var saved=await persistDayTag(draft.date,draft.row,draft.index,event);
       dialog.close();
+      if(!saved) showTagStatus('These tags changed elsewhere. Please try again.');
     }catch(error){errorCopy.textContent='This tag couldn’t be saved. Please try again.';errorCopy.hidden=false;}
     finally{tagSaving=false;controls.forEach(function(button){button.disabled=false;});}
   }
 
+  async function dropDayTag(drag,minute){
+    if(tagSaving||drag.date!==selectedTodayDate) return;
+    if(drag.index===null&&drag.tag[0]==='✏️'){
+      if(!tagRows.has(drag.date)){
+        try{await (tagLoads.get(drag.date)||refreshDayTags(drag.date));}catch(error){return;}
+      }
+      if(drag.date===selectedTodayDate) openDayTagEditor(drag.tag,null,minute);
+      return;
+    }
+    tagSaving=true;
+    try{
+      if(!tagRows.has(drag.date)) await (tagLoads.get(drag.date)||refreshDayTags(drag.date));
+      if(!tagRows.has(drag.date)) throw new Error('Tags unavailable');
+      var row=tagRows.get(drag.date);
+      var event=drag.index===null?{icon:drag.tag[0],name:drag.tag[1]}:row&&row.events[drag.index];
+      if(!event||event.minute===minute) return;
+      showTagStatus('');
+      var saved=await persistDayTag(drag.date,row,drag.index,Object.assign({},event,{minute:minute}));
+      if(!saved&&drag.date===selectedTodayDate) showTagStatus('These tags changed elsewhere. Please try again.');
+    }catch(error){
+      if(drag.date===selectedTodayDate) showTagStatus('This tag couldn’t be saved. Please try again.');
+    }finally{tagSaving=false;}
+  }
+
   function bindDayTags(){
     var tray=document.getElementById('day-tag-tray'),line=document.getElementById('day-tag-line'),plot=document.getElementById('day-chart');
-    var dialog=document.getElementById('day-tag-dialog'),drag=null,suppressClick=false;
+    var dialog=document.getElementById('day-tag-dialog'),ghost=document.getElementById('day-tag-ghost'),cursor=document.getElementById('day-tag-cursor');
+    var drag=null,suppressClickUntil=0;
     tray.innerHTML=dayTags.map(function(tag,index){
-      return '<button type="button" data-tray-tag="'+index+'"><span aria-hidden="true">'+tag[0]+'</span>'+tag[1]+'</button>';
+      return '<button type="button" draggable="false" data-tray-tag="'+index+'"><span aria-hidden="true">'+tag[0]+'</span>'+tag[1]+'</button>';
     }).join('');
     tray.addEventListener('click',function(event){
       var button=event.target.closest('[data-tray-tag]');
-      if(button&&!suppressClick) openDayTagEditor(dayTags[button.dataset.trayTag],null,null);
+      if(button&&Date.now()>=suppressClickUntil) openDayTagEditor(dayTags[button.dataset.trayTag],null,null);
     });
-    tray.addEventListener('pointerdown',function(event){
-      var button=event.target.closest('[data-tray-tag]');
-      if(button&&event.button===0) drag={tag:dayTags[button.dataset.trayTag],id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
-    });
-    function overTimeline(event){
+    function dropLocation(x,y){
       var graph=plot.getBoundingClientRect(),axis=line.getBoundingClientRect();
-      return event.clientX>=graph.left&&event.clientX<=graph.right&&event.clientY>=graph.top&&event.clientY<=axis.bottom;
+      if(line.hidden||!graph.width||x<graph.left-8||x>graph.right+8||y<graph.top-8||y>axis.bottom+4) return null;
+      var minute=((x-graph.left)/graph.width-.1)/.8*1440;
+      minute=Math.max(0,Math.min(1439,Math.round(minute/15)*15));
+      return {minute:minute,x:graph.left+todayPlotX(minute,graph.width),top:graph.top,height:axis.top-graph.top};
     }
-    window.addEventListener('pointermove',function(event){
-      if(!drag||drag.id!==event.pointerId) return;
-      if(Math.abs(event.clientY-drag.y)>12&&Math.abs(event.clientY-drag.y)>Math.abs(event.clientX-drag.x)) drag.active=true;
-      line.classList.toggle('is-target',drag.active&&overTimeline(event));
-    });
-    window.addEventListener('pointerup',function(event){
-      if(!drag||drag.id!==event.pointerId) return;
-      var finished=drag;drag=null;line.classList.remove('is-target');
+    function clearDrag(){
+      if(!drag) return;
+      drag.source.style.touchAction='';
+      drag.source.classList.remove('is-tag-dragging');
+      drag=null;ghost.hidden=true;cursor.hidden=true;line.classList.remove('is-target');
+    }
+    function updateDrag(x,y){
+      ghost.style.left=x+'px';ghost.style.top=y+'px';
+      var drop=dropLocation(x,y);
+      cursor.hidden=!drop;line.classList.toggle('is-target',!!drop);
+      if(!drop) return;
+      cursor.style.left=drop.x+'px';cursor.style.top=drop.top+'px';cursor.style.height=drop.height+'px';
+      cursor.firstElementChild.textContent=formatTime(drop.minute);
+    }
+    function startDrag(x,y){
+      drag.active=true;drag.source.classList.add('is-tag-dragging');
+      drag.source.style.touchAction='none';
+      if(drag.kind==='pointer'){
+        try{drag.source.setPointerCapture(drag.id);}catch(error){}
+      }
+      ghost.firstElementChild.textContent=drag.tag[0];
+      ghost.lastElementChild.textContent=drag.tag[1];
+      ghost.hidden=false;updateDrag(x,y);
+    }
+    function press(target,point,id,kind){
+      if(drag||tagSaving) return;
+      var source=target.closest('[data-tray-tag],[data-tag-index]');
+      if(!source) return;
+      var date=selectedTodayDate,row=tagRows.get(date),index=null;
+      var tag=dayTags[source.dataset.trayTag];
+      if(source.hasAttribute('data-tag-index')){
+        index=Number(source.dataset.tagIndex);
+        var event=row&&row.events[index];
+        if(!event) return;
+        tag=[event.icon,event.name||'Tag'];
+      }
+      suppressClickUntil=0;
+      drag={kind:kind,id:id,source:source,tag:tag,index:index,date:date,x:point.clientX,y:point.clientY,active:false};
+    }
+    function move(event,point){
+      var dx=point.clientX-drag.x,dy=point.clientY-drag.y;
+      if(!drag.active){
+        var adx=Math.abs(dx),ady=Math.abs(dy);
+        if(Math.sqrt(adx*adx+ady*ady)<3) return;
+        // October's tray starts a drag on upward motion and leaves sideways motion to native scrolling.
+        if(drag.index===null&&!(ady>adx*.36&&dy<0)) return;
+        if(event.cancelable) event.preventDefault();
+        startDrag(point.clientX,point.clientY);
+        return;
+      }
+      if(event.cancelable) event.preventDefault();
+      updateDrag(point.clientX,point.clientY);
+    }
+    function release(event,point){
+      var finished=drag,drop=finished.active&&dropLocation(point.clientX,point.clientY);
+      clearDrag();
       if(!finished.active) return;
-      suppressClick=true;setTimeout(function(){suppressClick=false;},0);
-      if(!overTimeline(event)) return;
-      var rect=plot.getBoundingClientRect();
-      var minute=Math.max(0,Math.min(1439,Math.round(((event.clientX-rect.left)/rect.width-.1)/.8*1440)));
-      openDayTagEditor(finished.tag,null,minute);
+      if(event.cancelable) event.preventDefault();
+      suppressClickUntil=Date.now()+450;
+      if(drop) dropDayTag(finished,drop.minute);
+    }
+    function findTouch(event){
+      return Array.from(event.changedTouches).find(function(touch){return touch.identifier===drag.id;});
+    }
+    [tray,line].forEach(function(surface){
+      surface.addEventListener('contextmenu',function(event){event.preventDefault();});
+      surface.addEventListener('dragstart',function(event){event.preventDefault();});
+      surface.addEventListener('pointerdown',function(event){
+        if(event.pointerType!=='touch'&&event.button===0) press(event.target,event,event.pointerId,'pointer');
+      });
+      surface.addEventListener('touchstart',function(event){
+        if(event.touches.length!==1){clearDrag();return;}
+        var touch=event.changedTouches[0];
+        if(touch) press(event.target,touch,touch.identifier,'touch');
+      },{passive:true});
     });
-    window.addEventListener('pointercancel',function(){drag=null;line.classList.remove('is-target');});
+    window.addEventListener('pointermove',function(event){if(drag&&drag.kind==='pointer'&&drag.id===event.pointerId) move(event,event);});
+    window.addEventListener('pointerup',function(event){if(drag&&drag.kind==='pointer'&&drag.id===event.pointerId) release(event,event);});
+    window.addEventListener('pointercancel',function(event){if(drag&&drag.kind==='pointer'&&drag.id===event.pointerId) clearDrag();});
+    document.addEventListener('touchmove',function(event){if(drag&&drag.kind==='touch'){var touch=findTouch(event);if(touch) move(event,touch);}}, {passive:false});
+    document.addEventListener('touchend',function(event){if(drag&&drag.kind==='touch'){var touch=findTouch(event);if(touch) release(event,touch);}}, {passive:false});
+    document.addEventListener('touchcancel',function(event){if(drag&&drag.kind==='touch'&&findTouch(event)) clearDrag();}, {passive:true});
+    window.addEventListener('blur',clearDrag);
     line.addEventListener('click',function(event){
       var button=event.target.closest('[data-tag-index]');
-      if(button) openDayTagEditor(null,Number(button.dataset.tagIndex),null);
+      if(button&&Date.now()>=suppressClickUntil) openDayTagEditor(null,Number(button.dataset.tagIndex),null);
     });
     document.getElementById('day-tag-form').addEventListener('submit',function(event){event.preventDefault();saveDayTag(false);});
     document.getElementById('day-tag-remove').addEventListener('click',function(){saveDayTag(true);});
