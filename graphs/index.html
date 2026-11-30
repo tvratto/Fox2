@@ -144,17 +144,23 @@
       <label class="field"><span>Medication</span>
         <select id="tracking-glp-drug">
           <option value="">Choose a medication</option>
-          <option value="Semaglutide">Semaglutide</option>
-          <option value="Tirzepatide">Tirzepatide</option>
-          <option value="Liraglutide">Liraglutide</option>
-          <option value="Dulaglutide">Dulaglutide</option>
-          <option value="Exenatide">Exenatide</option>
+          <optgroup label="Brand names">
+            <option value="Wegovy">Wegovy</option>
+            <option value="Zepbound">Zepbound</option>
+          </optgroup>
+          <optgroup label="Generic names">
+            <option value="Semaglutide">Semaglutide</option>
+            <option value="Tirzepatide">Tirzepatide</option>
+            <option value="Liraglutide">Liraglutide</option>
+            <option value="Dulaglutide">Dulaglutide</option>
+            <option value="Exenatide">Exenatide</option>
+          </optgroup>
           <option value="other">Other…</option>
         </select>
       </label>
       <label class="field" id="tracking-glp-other-field" hidden><span>Medication name</span><input type="text" id="tracking-glp-other" autocomplete="off" maxlength="80"></label>
       <label class="field"><span>Current dose</span><input type="text" id="tracking-glp-dose" autocomplete="off" maxlength="40" placeholder="Dose and unit from your label"></label>
-      <p class="form-note">Medication details stay in this browser.</p>
+      <p class="form-note">Your medication and dose appear only in this browser. They won’t appear on another phone.</p>
       <button class="primary-button" id="tracking-glp-add" type="submit" disabled>Add medication</button>
     </form>
   </dialog>
