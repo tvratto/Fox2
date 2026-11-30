@@ -5,7 +5,6 @@
   var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5eXN2d2RzYnBtYnlwZmxxY2pzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTEwNTYsImV4cCI6MjA5NDE4NzA1Nn0.uAKOkd9vNhtN7umEGrVLcQLNjWOnn33n-xKVT25mFzw';
   var params=new URLSearchParams(window.location.search);
   var deviceId=params.get('id')||'';
-  var medicationTestMode=!!deviceId&&params.get('medication-test')==='1';
   var dailyByDate={};
   var measurementHistory=[];
   var payloadDays=[];
@@ -1123,10 +1122,6 @@
     return !!item&&Object.prototype.hasOwnProperty.call(item,'testMedication');
   }
 
-  function usesTestMedicationSync(item){
-    return !readOnlyShare&&!!deviceId&&(medicationTestMode||hasTestMedication(item));
-  }
-
   function medicationForTracking(item){
     if(readOnlyShare) return null;
     if(hasTestMedication(item)) return item.testMedication;
@@ -1489,8 +1484,6 @@
     }).join('');
     selected.hidden=!trackingDraft.length;
     document.getElementById('tracking-compose').hidden=full;
-    var item=startMode==='edit-name'?trackingState.tracking.active:null;
-    document.getElementById('tracking-medication-test-note').hidden=!(usesTestMedicationSync(item)&&trackingDraft.some(function(change){return change.drug;}));
     refreshTrackingChoices();
   }
 
@@ -1570,10 +1563,9 @@
     var form=document.getElementById('tracking-glp-form');
     form.reset();
     form.dispatchEvent(new Event('input'));
-    var item=startMode==='edit-name'?trackingState.tracking.active:null;
-    document.getElementById('tracking-glp-storage-note').textContent=usesTestMedicationSync(item)
-      ?'For testing, this saves your medication and dose to FOX2. Anyone with this device ID can read them.'
-      :'Your medication and dose appear only in this browser. They won’t appear on another phone.';
+    document.getElementById('tracking-glp-storage-note').textContent=deviceId
+      ?'Medication and dose sync with this FOX2 device.'
+      :'This comparison is saved in this browser.';
     document.getElementById('tracking-glp-dialog').showModal();
   }
 
@@ -1685,7 +1677,7 @@
     if(!entries.length||(startMode==='new'&&!start)||(startMode==='edit-name'&&!current)) return;
     var id=startMode==='edit-name'?current.id:('tracking-'+Date.now());
     var medication=entries.find(function(entry){return entry.drug;});
-    var syncMedication=usesTestMedicationSync(startMode==='edit-name'?current:null)&&(!!medication||startMode==='edit-name'&&hasTestMedication(current));
+    var syncMedication=!readOnlyShare&&!!deviceId&&(!!medication||startMode==='edit-name'&&hasTestMedication(current));
     if(!syncMedication&&!storeTrackingMedication(id,entries)){
       var error=document.getElementById('tracking-form-error');
       error.textContent='Couldn’t save these changes in this browser.';
@@ -1704,7 +1696,7 @@
       trackingTestSaving=true;status.hidden=true;updateStartFormButton();
       trackingState.tracking.active=updated;
       try{
-        if(!await saveTracking()) throw new Error('Test medication sync did not confirm a save');
+        if(!await saveTracking()) throw new Error('Medication sync did not confirm a save');
         dialog.close();renderTracking();renderLog();switchView('tracking');
       }catch(error){
         if(trackingState.tracking.active===updated){
