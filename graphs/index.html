@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261120-4">
+  <link rel="stylesheet" href="app.css?v=20261130-1">
 </head>
 <body>
   <div class="app-shell">
@@ -29,44 +29,35 @@
         </div>
 
         <div id="today-content" hidden>
+          <nav class="day-rail" id="day-rail" aria-label="Choose a day"></nav>
           <div class="day-card-viewport" id="day-card-viewport">
             <div class="day-card-track" id="day-card-track">
               <div class="day-card-panel" data-day-slot="previous"></div>
               <div class="day-card-panel" data-day-slot="current">
                 <section class="timeline-card" aria-labelledby="graph-title">
                   <h2 class="sr-only" id="graph-title">Daily Fat Use Zone graph</h2>
-                  <div class="timeline-day-heading is-previous">
-                    <strong class="timeline-day-name">Yesterday</strong>
-                    <span class="timeline-day-date">—</span>
+                  <div class="day-summary">
+                    <span class="day-summary-kicker">Today</span>
+                    <div class="day-summary-values">
+                      <strong class="day-summary-date">—</strong>
+                      <button class="timeline-score-button" id="daily-fat-use-info" type="button" aria-label="Explain Daily Fat Use">
+                        <span>Daily Fat Use</span>
+                        <strong class="timeline-score-value">—</strong>
+                      </button>
+                    </div>
                   </div>
-                  <div class="timeline-day-heading is-current">
-                    <strong class="timeline-day-name">Today</strong>
-                    <span class="timeline-day-date">—</span>
-                  </div>
-                  <button class="timeline-score-button is-previous" type="button" aria-label="Explain the previous day's Daily Fat Use">
-                    <span>Daily Fat Use</span>
-                    <strong class="timeline-score-ring"><i class="timeline-score-base" aria-hidden="true"></i><i class="timeline-score-overflow" aria-hidden="true"></i><b class="timeline-score-value">—</b></strong>
-                    <em class="timeline-score-state"></em>
-                  </button>
-                  <button class="timeline-score-button is-current" id="daily-fat-use-info" type="button" aria-label="Explain Daily Fat Use and its reference number">
-                    <span>Daily Fat Use</span>
-                    <strong class="timeline-score-ring"><i class="timeline-score-base" aria-hidden="true"></i><i class="timeline-score-overflow" aria-hidden="true"></i><b class="timeline-score-value" id="today-average">—</b></strong>
-                    <em class="timeline-score-state">so far</em>
-                  </button>
-                  <button class="timeline-caret is-previous" id="timeline-previous" type="button" aria-label="Show the previous measured day">‹</button>
-                  <button class="timeline-caret is-next" id="timeline-next" type="button" aria-label="Show the next measured day" hidden>›</button>
                   <div class="day-chart" id="day-chart" role="img" aria-label="Today's Fat Use Zone measurements"></div>
                   <p class="empty-copy" id="today-empty">Take a measurement, then tap your phone to see it here.</p>
+                  <div class="day-tag-line" id="day-tag-line" hidden></div>
                 </section>
               </div>
               <div class="day-card-panel" data-day-slot="next"></div>
             </div>
           </div>
 
-          <div class="today-actions">
-            <div class="week-nav" id="week-nav" role="group" aria-label="This calendar week"></div>
-            <button class="quiet-action" id="start-tracking-shortcut" type="button">Add tracking</button>
-          </div>
+          <div class="day-tag-tray" id="day-tag-tray" aria-label="Tags" hidden></div>
+          <p class="day-tag-status" id="day-tag-status" role="status" hidden></p>
+          <div class="today-actions"><button class="quiet-action" id="start-tracking-shortcut" type="button">Add tracking</button></div>
         </div>
 
         <section class="empty-state" id="unsupported-state" hidden>
@@ -93,6 +84,18 @@
       </section>
     </main>
   </div>
+
+  <dialog class="sheet" id="day-tag-dialog" aria-labelledby="day-tag-title">
+    <form method="dialog" id="day-tag-form">
+      <button type="button" class="sheet-close" id="day-tag-close" aria-label="Close">×</button>
+      <h2 id="day-tag-title">Add tag</h2>
+      <label class="field"><span>Time</span><input id="day-tag-time" type="time" required></label>
+      <label class="field" id="day-tag-note-field"><span>Note</span><input id="day-tag-note" maxlength="300"></label>
+      <p class="form-note" id="day-tag-error" role="status" hidden></p>
+      <button class="primary-button" id="day-tag-save" type="submit">Save</button>
+      <button class="sheet-action is-danger" id="day-tag-remove" type="button" hidden>Remove tag</button>
+    </form>
+  </dialog>
 
   <dialog class="sheet" id="start-dialog" aria-labelledby="start-dialog-title">
     <form method="dialog" id="start-form">
@@ -171,6 +174,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261120-7"></script>
+  <script src="app.js?v=20261130-1"></script>
 </body>
 </html>

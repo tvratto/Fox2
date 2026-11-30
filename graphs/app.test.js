@@ -27,25 +27,11 @@ assert.ok(app.includes("status='completed'"),'Day 30 should complete into Log');
 assert.ok(app.includes("select=local_date,local_minute,ppm"),'History should load the complete measurement series');
 assert.ok(app.includes('function renderHistory()'),'History should render the measurement graph');
 assert.ok(app.includes("record.displayDailyFatUse!==null?String(record.displayDailyFatUse):'—'"),'History should show Daily Fat Use under each day');
-assert.ok(!html.includes('id="day-rail"')&&!css.includes('.day-pill.is-selected'),
-  'Today should use swipe navigation without a separate date ribbon');
-assert.ok(html.includes('timeline-score-button is-previous')&&html.includes('timeline-score-button is-current'),
-  'Daily Fat Use should be integrated into both visible day bands');
-assert.ok(css.includes('width:33.333%')&&css.includes('width:66.667%'),
-  'yesterday should use one third of the timeline and the focused day two thirds');
-assert.ok(html.includes('timeline-score-ring')&&!html.includes('<i>/</i>120'),
-  'Daily Fat Use should use progress rings instead of an inline reference');
-assert.ok(css.includes('width:82px')&&css.includes('width:58px'),
-  'the focused-day ring should be larger than the past-day ring');
 ['daily-fat-use-info','metric-info-dialog'].forEach(id=>{
   assert.ok(html.includes(`id="${id}"`),`${id} should remain available for plain-language context`);
 });
 assert.ok(app.includes('This shows your fat use at that moment.'),
   'tapping a measurement should explain what the point represents');
-assert.ok(app.includes('The ring fills toward 120, which is a reference number, not a grade.'),
-  'the ring should explain 120 as a reference rather than a goal');
-assert.ok(app.includes("openMetricInfo('score',score.dataset.scoreDate)"),
-  'either visible Daily Fat Use score should remain tappable');
 assert.ok(app.includes("ctx.fillText('3 WEEKS'")&&app.includes('pillW=220'),
   'History should preserve the established centered three-week range pill');
 assert.ok(!app.includes('historyPage')&&!app.includes('history-earlier')&&!app.includes('history-later'),
@@ -82,16 +68,6 @@ assert.ok(app.includes('function bindDayPager()')&&css.includes('.day-card-track
   'Today should preserve the finger-following day-card pager');
 assert.ok(app.includes("if(localToday&&!dates.includes(localToday)) dates.push(localToday)"),
   'an empty current day should remain reachable after swiping through measured days');
-assert.ok(html.includes('id="week-nav"')&&app.includes('function calendarWeekDates(date)')&&app.includes('daysFromMonday'),
-  'Today should show the actual Monday-through-Sunday calendar week');
-assert.ok(app.includes('calendarWeekDates(displayedDate)')&&app.includes('var displayedDate=selectedTodayDate||localToday'),
-  'the calendar-week row should follow the day currently shown');
-assert.ok(app.includes('function renderWeekNav()')&&app.includes('data-week-date')&&app.includes('selectedTodayDate=day.dataset.weekDate;renderToday()'),
-  'calendar-week days should open their corresponding daily graph');
-assert.ok(css.includes('.week-day.is-selected i{box-shadow:0 0 0 3px #050505,0 0 0 5px rgba(255,255,255,.38)}'),
-  'the day shown in the large panel should retain a visible dim selection ring');
-assert.ok(css.includes('.week-day.is-measured:not(.is-today):not(.is-future){color:rgba(255,255,255,.34)}'),
-  'measured days should use their bright dot, not a bright weekday label, to show data');
 assert.ok(app.includes("tab.dataset.view==='today'&&tab.classList.contains('is-active')")&&app.includes('selectedTodayDate=localToday;renderToday()'),
   'tapping the active Today tab should return directly to the current day');
 assert.ok(app.includes('function shouldCelebrateWeekDay(date,measured)')&&css.includes('@keyframes week-day-pulse'),
@@ -100,22 +76,6 @@ assert.ok(app.indexOf('panel.appendChild(card)')<app.indexOf('renderDayChart(rec
   'neighbor graphs should render only after their phone-width panels are mounted');
 assert.ok(app.includes("date===localToday?'Take a measurement, then tap your phone to see it here.':'No measurements'"),
   'past empty days should use a neutral no-measurements message');
-assert.ok(css.includes('transparent 0 var(--score-progress),#303132 0')&&css.includes('var(--score-gradient'),
-  'Daily Fat Use ring should reveal a day-specific graph gradient over gray');
-assert.ok(app.includes('function scoreRingBandAreas(curve)')&&app.includes('areas[band]+=thickness*minutes'),
-  'Daily Fat Use ring colors should be weighted by area under the curve rather than the highest point');
-assert.ok(app.includes('function scoreRingColorStops(curve,totalSpan)')&&app.includes('cumulative/total*totalSpan'),
-  'the ring should allocate its colored length in proportion to each horizontal graph band');
-assert.ok(html.includes('class="timeline-score-base"')&&html.includes('class="timeline-score-overflow"')&&css.includes('var(--score-overflow-gradient'),
-  'scores above 120 should move the completed ring inward and fill a new outer loop');
-assert.ok(app.includes('scoreRingSlice(stops,0,progress)')&&app.includes('scoreRingSlice(stops,progress,totalSpan)'),
-  'the inner and outer loops should be two continuous slices of the same area-weighted color sequence');
-assert.ok(css.includes('.timeline-score-button.is-current.has-overflow .timeline-score-ring{width:96px;height:96px}'),
-  'the focused-day ring should grow when a second loop appears so the score retains comfortable space');
-assert.ok(app.includes("button.classList.toggle('has-overflow',overflow>0)")&&css.includes('.timeline-score-button.has-overflow{--base-inset:8px')&&css.includes('.timeline-score-button.is-previous.has-overflow{--base-inset:6px'),
-  'the current and past-day rings should contract their completed loops independently');
-assert.ok(app.includes('var scoreRingSpan=.985')&&css.includes('--ring-span:.985turn')&&css.includes('transform:rotate(var(--score-overflow))'),
-  'both loops should use a visible 12-o’clock seam and a rounded moving endpoint');
 assert.ok(app.includes('record.dailyFatUse/240*100'),
   'Tracking bars should use cumulative Daily Fat Use');
 assert.ok(app.includes('before.map(function(record){return record.dailyFatUse;})'),
@@ -129,14 +89,8 @@ assert.ok(css.includes('.app-shell{height:100svh')&&css.includes('.day-card-view
 ['#22D3EE','#4ADE80','#A855F7','#FF8C00'].forEach(color=>{
   assert.ok(app.includes(color),`graphs should preserve established color ${color}`);
 });
-assert.ok(app.includes('function drawTodayArea(ctx,samples,baseline,x,y,ceiling)')&&app.includes('function drawTodayLine(ctx,samples,x,y,baseline,ceiling)'),
-  'Today should keep its own constrained area and dashed-line renderer');
-assert.ok(app.includes('drawTodayArea(ctx,samples,base,x,y,ceiling)')&&app.includes('drawTodayLine(ctx,samples,x,y,base,ceiling)'),
-  'Today should apply the shared History color scale to its visible graph');
 assert.ok(app.includes('function todayCurveCeiling(rawMax)')&&app.includes('Math.round(rawMax)+3'),
   'Today should scale to the highest visible measurement plus three');
-assert.ok(app.includes('function measurementMarkerStyle(value,compact)')&&app.includes('radius:[13,17,21,25]')&&app.includes('fontSize:[15,19,22,25]')&&app.includes('glow:[6,14,24,36]'),
-  'Today markers and their values should grow modestly with the measurement tier');
 assert.ok(app.includes('radius:[2.5,3.5,4.5,5.5]')&&app.includes('fontSize:[11,12,14,15]')&&app.includes('measurementMarkerStyle(point.value,true)'),
   'History markers should use the same restrained tier-size hierarchy at compact scale');
 assert.ok(app.includes("historyMode='measurements'")&&app.includes("next='daily'")&&app.includes('function bindHistoryModeSwipe(graph)')&&app.includes("track.style.transform='translateX(calc("),
@@ -151,14 +105,6 @@ assert.ok(app.includes('barStops=scoreRingColorStops(barCurve,1)')&&app.includes
   'Daily Fat Use bars should reuse each day’s area-weighted graph colors');
 assert.ok(css.includes('.history-view-indicator')&&css.includes('top:21px;right:13px')&&css.includes('touch-action:pan-y')&&!css.includes('.history-pager'),
   'History should show a quiet upper-right two-page indicator while preserving vertical scrolling');
-assert.ok(app.includes('ctx.setLineDash([9,7])')&&app.includes('ctx.setLineDash([])'),
-  'the inferred Today curve between measurements should be dashed');
-assert.ok(app.includes('point.minute>=visibleStart&&point.minute<=visibleEnd'),
-  'Today auto-scaling should use only the two days currently on screen');
-assert.ok(app.includes('padB=64,base=height-padB,padT=80')&&app.includes('ctx.moveTo(xx,padT);ctx.lineTo(xx,base)'),
-  'Today should apply its max-plus-three scale across the full visible plot height');
-assert.ok(app.includes("ctx.fillStyle='#0c0d0e';ctx.fillRect(0,base,width,height-base)")&&app.includes("ctx.fillText(pair[1],x(pair[0]),base+18)"),
-  'Today should reserve a thicker X-axis band with time labels directly below the graph');
 assert.ok(app.includes('function modeledMidnightAnchor(date)')&&app.includes('1.03+.714*lastValue'),
   'Today should use the firmware midnight-anchor formula when the prior day was measured');
 assert.ok(app.includes('synthetic:true')&&app.includes('curvePoints=actual.slice()'),
@@ -190,5 +136,18 @@ const migration=fs.readFileSync(path.join(__dirname,'..','supabase','migrations'
 const stateMigration=fs.readFileSync(path.join(__dirname,'..','supabase','migrations','202611120002_tracking_state_v2.sql'),'utf8');
 assert.ok(stateMigration.includes("p_state->>'v' not in ('1', '2')"));
 assert.ok(stateMigration.includes("jsonb_typeof(p_state->'tracking') <> 'object'"));
+
+assert.ok(html.includes('id="day-rail"')&&app.includes('data-rail-date')&&app.includes('selectedTodayDate=day.dataset.railDate;renderToday()'),
+  'the October date strip should select the daily graph');
+assert.equal((html.match(/class="timeline-score-button"/g)||[]).length,1,
+  'Today should show one score above the selected day’s curve');
+assert.ok(app.includes('continuousTimeGradient(ctx,samples,todayX,.38)')&&app.includes('curve=buildTodayCurve(displayDate)'),
+  'Today should draw the constrained curve in October-style time colors');
+assert.ok(app.includes("item.date===displayDate")&&app.includes("ctx.fillText(pair[1],x(pair[0]),base+17)"),
+  'Today should label the selected day’s own readings and times');
+assert.ok(html.includes('id="day-tag-tray"')&&app.includes("method:row?'PATCH':'POST'")&&app.includes("select=events,tray_tags,note,updated_at"),
+  'the tag tray should read and edit existing daily tags');
+assert.ok(app.includes("openMetricInfo('score',score.dataset.scoreDate)")&&app.includes('120 is a reference number'),
+  'the single daily score should still open its explanation');
 
 console.log('simplified app tests passed');
