@@ -79,8 +79,10 @@ h1,h2,p{margin-top:0}h1{margin-bottom:0;font-size:clamp(34px,8vw,52px);line-heig
 .tracking-ideas{max-block-size:222px;overflow:auto;overscroll-behavior:contain;list-style:none;margin:6px 0 0;padding:4px;border:1px solid #383838;border-radius:12px;background:#111}
 .tracking-ideas button{display:block;width:100%;min-height:44px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:#eee;font:inherit;font-size:14px;text-align:start}
 .tracking-ideas button:is(:hover,:focus-visible){background:#252525}
-#tracking-start{-webkit-appearance:none;appearance:none;text-align:left}
-#tracking-start::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+.tracking-custom{margin-bottom:2px;border-bottom:1px solid #383838}
+#tracking-start{-webkit-appearance:none;appearance:none;text-align:center}
+#tracking-start::-webkit-date-and-time-value{min-width:0;margin:0;text-align:center}
+#tracking-start::-webkit-datetime-edit-fields-wrapper{margin-inline:auto}
 #tracking-form-submit:disabled{background:#2a2a2a;color:#a9a9a9;cursor:default}
 .handoff-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:24px;background:#050505}.handoff-card{width:min(100%,390px);text-align:center}.handoff-mark{display:grid;width:68px;height:68px;margin:0 auto 26px;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--green));color:#031314;font-size:32px;font-weight:900}.handoff-card h1{margin-bottom:12px;font-size:30px}.handoff-card p{margin:0 auto 28px;max-width:330px;color:var(--muted);line-height:1.5}.handoff-card .primary-button{width:100%}
 @media(max-width:600px){.app-shell{height:100svh;min-height:0}.app-header{height:58px;padding:16px 52px 14px 20px}.utility-button{right:9px;top:10px}.app-main{height:calc(100svh - 58px);padding:10px 10px 8px}.panel#panel-today,#today-content{height:100%}#today-content{display:flex;min-height:0;flex-direction:column}.day-card-viewport{flex:1 1 auto;min-height:0}.day-card-track,.day-card-panel{height:100%}.timeline-card{min-height:0}.day-chart{height:auto}.day-tag-tray,.today-actions{flex:none}.tracking-chart{height:265px}.tracking-plot{gap:2px}.tracking-intro{padding:25px 20px}.sheet{margin:auto 8px 8px}.sheet form{padding:25px 20px}}

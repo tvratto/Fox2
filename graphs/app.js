@@ -1404,6 +1404,8 @@
   }
 
   function showStartForm(){
+    var date=document.getElementById('tracking-start');
+    if(date.required) date.defaultValue=date.value;
     updateStartFormButton();
     document.getElementById('start-dialog').showModal();
   }
@@ -1419,11 +1421,12 @@
     ideas.addEventListener('click',function(event){
       var option=event.target.closest('button');
       if(!option) return;
-      name.value=option.textContent.trim();
-      updateStartFormButton();
+      var custom=option.hasAttribute('data-tracking-custom');
+      if(!custom) name.value=option.textContent.trim();
       setOpen(false);
       name.focus();
-      name.setSelectionRange(name.value.length,name.value.length);
+      name.setSelectionRange(custom?0:name.value.length,name.value.length);
+      updateStartFormButton();
     });
     name.addEventListener('input',function(){setOpen(false);});
     dialog.addEventListener('click',function(event){if(!field.contains(event.target)) setOpen(false);});
@@ -1670,10 +1673,22 @@
       else openStartDialog();
     });
     var startDialog=document.getElementById('start-dialog'),startForm=document.getElementById('start-form');
+    var startDate=document.getElementById('tracking-start');
+    function restoreClearedStartDate(){
+      if(startDate.required&&!startDate.value) startDate.value=startDate.defaultValue;
+      updateStartFormButton();
+    }
     bindTrackingIdeas(startDialog);
     document.getElementById('tracking-form-close').addEventListener('click',function(){startDialog.close();});
     startForm.addEventListener('input',updateStartFormButton);
     startForm.addEventListener('change',updateStartFormButton);
+    startDate.addEventListener('change',restoreClearedStartDate);
+    startDate.addEventListener('blur',restoreClearedStartDate);
+    startDate.addEventListener('keydown',function(event){
+      if(event.key!=='Enter'||startDate.value) return;
+      event.preventDefault();
+      restoreClearedStartDate();
+    });
     startForm.addEventListener('submit',function(event){
       event.preventDefault();
       updateStartFormButton();
