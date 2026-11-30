@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261130-4">
+  <link rel="stylesheet" href="app.css?v=20261130-5">
 </head>
 <body>
   <div class="app-shell">
@@ -105,10 +105,21 @@
       <button class="sheet-close" id="tracking-form-close" type="button" aria-label="Close" autofocus>×</button>
       <p class="eyebrow" id="start-dialog-eyebrow">Tracking</p>
       <h2 id="start-dialog-title">What change do you want to track?</h2>
-      <label class="field" id="tracking-name-field">
-        <span>Your change</span>
-        <input id="tracking-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="80" placeholder="e.g. Eating dinner earlier" required>
-      </label>
+      <div class="field" id="tracking-name-field">
+        <label for="tracking-name"><span>Your change</span></label>
+        <div class="tracking-name-entry">
+          <input id="tracking-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="80" placeholder="e.g. Eating dinner earlier" required>
+          <button class="tracking-ideas-toggle" id="tracking-ideas-toggle" type="button" aria-label="Suggested changes" aria-expanded="false" aria-controls="tracking-ideas"><i aria-hidden="true"></i></button>
+        </div>
+        <ul class="tracking-ideas" id="tracking-ideas" aria-label="Suggested changes" hidden>
+          <li><button type="button">Finish eating by 7 p.m.</button></li>
+          <li><button type="button">Eat fewer carbs at breakfast</button></li>
+          <li><button type="button">Take a walk after dinner</button></li>
+          <li><button type="button">Swap soda for water</button></li>
+          <li><button type="button">Skip my evening snack</button></li>
+          <li><button type="button">Go to bed earlier</button></li>
+        </ul>
+      </div>
       <label class="field" id="tracking-start-field">
         <span>Start date</span>
         <input id="tracking-start" type="date" autocomplete="off" required>
@@ -177,6 +188,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261130-4"></script>
+  <script src="app.js?v=20261130-5"></script>
 </body>
 </html>

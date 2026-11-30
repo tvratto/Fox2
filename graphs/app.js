@@ -1408,6 +1408,34 @@
     document.getElementById('start-dialog').showModal();
   }
 
+  function bindTrackingIdeas(dialog){
+    var field=document.getElementById('tracking-name-field'),name=document.getElementById('tracking-name');
+    var toggle=document.getElementById('tracking-ideas-toggle'),ideas=document.getElementById('tracking-ideas');
+    function setOpen(open){
+      ideas.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+    }
+    toggle.addEventListener('click',function(){setOpen(ideas.hidden);});
+    ideas.addEventListener('click',function(event){
+      var option=event.target.closest('button');
+      if(!option) return;
+      name.value=option.textContent.trim();
+      updateStartFormButton();
+      setOpen(false);
+      name.focus();
+      name.setSelectionRange(name.value.length,name.value.length);
+    });
+    name.addEventListener('input',function(){setOpen(false);});
+    dialog.addEventListener('click',function(event){if(!field.contains(event.target)) setOpen(false);});
+    dialog.addEventListener('keydown',function(event){
+      if(event.key!=='Escape'||ideas.hidden) return;
+      event.preventDefault();
+      setOpen(false);
+      toggle.focus();
+    });
+    dialog.addEventListener('close',function(){setOpen(false);});
+  }
+
   function configureStartDialog(title,button,showName,showStart,showNote){
     document.getElementById('start-dialog-title').textContent=title;
     document.getElementById('tracking-form-submit').textContent=button;
@@ -1642,6 +1670,7 @@
       else openStartDialog();
     });
     var startDialog=document.getElementById('start-dialog'),startForm=document.getElementById('start-form');
+    bindTrackingIdeas(startDialog);
     document.getElementById('tracking-form-close').addEventListener('click',function(){startDialog.close();});
     startForm.addEventListener('input',updateStartFormButton);
     startForm.addEventListener('change',updateStartFormButton);
