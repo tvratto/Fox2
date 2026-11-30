@@ -1393,6 +1393,18 @@
     configureStartDialog('What change do you want to track?','Add tracking',true,true,true);
     document.getElementById('tracking-name').value='';
     document.getElementById('tracking-start').value=localToday;
+    showStartForm();
+  }
+
+  function updateStartFormButton(){
+    var name=document.getElementById('tracking-name'),date=document.getElementById('tracking-start');
+    var nameReady=!name.required||!!name.value.trim();
+    var dateReady=!date.required||!!date.value&&date.validity.valid;
+    document.getElementById('tracking-form-submit').disabled=!(nameReady&&dateReady);
+  }
+
+  function showStartForm(){
+    updateStartFormButton();
     document.getElementById('start-dialog').showModal();
   }
 
@@ -1445,12 +1457,12 @@
       startMode='edit-name';
       configureStartDialog('Edit name','Save name',true,false,false);
       document.getElementById('tracking-name').value=active.name;
-      document.getElementById('start-dialog').showModal();
+      showStartForm();
     }else if(action==='edit-start'){
       startMode='edit-start';
       configureStartDialog('Change start date','Change date',false,true,false);
       document.getElementById('tracking-start').value=active.startDate;
-      document.getElementById('start-dialog').showModal();
+      showStartForm();
     }else if(action==='stop'){
       var okay=await confirmAction('Stop tracking?','This will save the dates and results collected so far in Log.','Stop tracking');
       if(okay){active.status='stopped';active.actualEndDate=localToday;trackingState.tracking.history.unshift(active);trackingState.tracking.active=null;await saveTracking();renderTracking();renderLog();switchView('log');}
@@ -1625,8 +1637,21 @@
       selectedTodayDate=day.dataset.railDate;renderToday();
     });
     bindDayTags();
-    document.getElementById('start-tracking-shortcut').addEventListener('click',function(){switchView('tracking');if(!trackingState.tracking.active) openStartDialog();});
-    document.getElementById('start-dialog').addEventListener('close',function(){if(this.returnValue==='start') saveStartForm();});
+    document.getElementById('start-tracking-shortcut').addEventListener('click',function(){
+      if(trackingState.tracking.active) switchView('tracking');
+      else openStartDialog();
+    });
+    var startDialog=document.getElementById('start-dialog'),startForm=document.getElementById('start-form');
+    document.getElementById('tracking-form-close').addEventListener('click',function(){startDialog.close();});
+    startForm.addEventListener('input',updateStartFormButton);
+    startForm.addEventListener('change',updateStartFormButton);
+    startForm.addEventListener('submit',function(event){
+      event.preventDefault();
+      updateStartFormButton();
+      if(!startDialog.open||document.getElementById('tracking-form-submit').disabled) return;
+      startDialog.close();
+      saveStartForm();
+    });
     document.getElementById('tracking-info-dialog').addEventListener('close',function(){var action=this.returnValue;if(action&&action!=='cancel') handleInfoAction(action);});
     document.getElementById('utility-button').addEventListener('click',function(){document.getElementById('utility-status').textContent='';document.getElementById('utility-dialog').showModal();});
     document.getElementById('share-results').addEventListener('click',shareResults);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261130-3">
+  <link rel="stylesheet" href="app.css?v=20261130-4">
 </head>
 <body>
   <div class="app-shell">
@@ -101,20 +101,20 @@
   </dialog>
 
   <dialog class="sheet" id="start-dialog" aria-labelledby="start-dialog-title">
-    <form method="dialog" id="start-form">
-      <button class="sheet-close" value="cancel" aria-label="Close">×</button>
+    <form method="dialog" id="start-form" autocomplete="off" novalidate>
+      <button class="sheet-close" id="tracking-form-close" type="button" aria-label="Close" autofocus>×</button>
       <p class="eyebrow" id="start-dialog-eyebrow">Tracking</p>
       <h2 id="start-dialog-title">What change do you want to track?</h2>
       <label class="field" id="tracking-name-field">
-        <span>Name your change</span>
-        <input id="tracking-name" name="name" maxlength="80" placeholder="Eating dinner earlier" required>
+        <span>Your change</span>
+        <input id="tracking-name" type="text" autocomplete="off" autocapitalize="sentences" maxlength="80" placeholder="e.g. Eating dinner earlier" required>
       </label>
       <label class="field" id="tracking-start-field">
         <span>Start date</span>
-        <input id="tracking-start" name="start" type="date" required>
+        <input id="tracking-start" type="date" autocomplete="off" required>
       </label>
       <p class="form-note" id="tracking-form-note">FOX2 will compare the next 30 days with up to three earlier measured days.</p>
-      <button class="primary-button" id="tracking-form-submit" value="start">Add tracking</button>
+      <button class="primary-button" id="tracking-form-submit" type="submit" disabled>Add tracking</button>
     </form>
   </dialog>
 
@@ -177,6 +177,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261130-3"></script>
+  <script src="app.js?v=20261130-4"></script>
 </body>
 </html>
