@@ -14,6 +14,8 @@
   var trackingState={v:2,tracking:{active:null,history:[]}};
   var trackingRevision=0;
   var startMode='new';
+  var trackingDraft=[];
+  var maxTrackingChanges=4;
   var shareToken=params.get('share')||'';
   var sharedSnapshot=null;
   var readOnlyShare=false;
@@ -1113,6 +1115,44 @@
 
   function trackingStorageKey(){ return 'fox2-tracking-v2:'+(deviceId||'local'); }
 
+  function medicationStorageKey(id){return trackingStorageKey()+':medication:'+id;}
+
+  function trackingChanges(item){
+    if(!item) return [];
+    var habits=Array.isArray(item.changes)?item.changes:[item.name];
+    var changes=habits.filter(function(text){return typeof text==='string'&&text.trim();}).slice(0,maxTrackingChanges).map(function(text){return {text:text};});
+    if(!readOnlyShare&&item.id&&changes.length<maxTrackingChanges){
+      try{
+        var medication=JSON.parse(localStorage.getItem(medicationStorageKey(item.id))||'null');
+        if(medication&&typeof medication.drug==='string'&&typeof medication.dose==='string') changes.push({drug:medication.drug,dose:medication.dose});
+      }catch(error){}
+    }
+    return changes;
+  }
+
+  function trackingChangeLabel(change){
+    return change.text||change.drug+' · '+change.dose;
+  }
+
+  function trackingHeading(item){
+    var changes=trackingChanges(item);
+    if(!changes.length) return {title:item.name,details:''};
+    if(changes.length===1&&changes[0].text) return {title:changes[0].text,details:''};
+    return {title:changes.length===1?'GLP-1 medication':'Your changes',details:'<ul class="tracking-change-list">'+changes.map(function(change){
+      return '<li>'+escapeHtml(trackingChangeLabel(change))+'</li>';
+    }).join('')+'</ul>'};
+  }
+
+  function storeTrackingMedication(id,entries){
+    var medication=entries.find(function(change){return change.drug;});
+    var key=medicationStorageKey(id);
+    try{
+      if(medication) localStorage.setItem(key,JSON.stringify({drug:medication.drug,dose:medication.dose}));
+      else if(localStorage.getItem(key)!==null) localStorage.removeItem(key);
+      return true;
+    }catch(error){return false;}
+  }
+
   async function loadTracking(){
     if(readOnlyShare){
       var sharedTracking=sharedSnapshot&&sharedSnapshot.program&&sharedSnapshot.program.tracking;
@@ -1185,7 +1225,8 @@
     var maxLine=Math.max(240,metrics.beforeMean||0,metrics.currentMean||0);
     var beforeBottom=metrics.beforeMean===null?null:Math.min(100,metrics.beforeMean/maxLine*100);
     var currentBottom=metrics.currentMean===null?null:Math.min(100,metrics.currentMean/maxLine*100);
-    return '<section><header class="tracking-header"><div><p class="eyebrow">Day '+day+' of 30</p><div class="tracking-title-row"><h1>'+escapeHtml(active.name)+'</h1>'+(readOnlyShare?'':'<button class="info-button" id="tracking-info" aria-label="About and manage tracking">i</button>')+'</div></div><span class="tracking-day">'+formatDate(active.startDate)+'–'+formatDate(active.endDate)+'</span></header><div class="change-summary '+(metrics.change===null?'is-neutral':'')+'">'+escapeHtml(changeCopy)+'</div><p class="change-subtitle">Uses completed Daily Fat Use only.</p><div class="card tracking-chart-card"><div class="tracking-chart"><div class="tracking-plot">'+bars.join('')+'<span class="start-line"><span>Start</span></span>'+(beforeBottom===null?'':'<span class="average-line before" style="bottom:'+beforeBottom+'%"><span>Before '+Math.round(metrics.beforeMean)+'</span></span>')+(currentBottom===null?'':'<span class="average-line current" style="bottom:'+currentBottom+'%"><span>Current '+Math.round(metrics.currentMean)+'</span></span>')+'</div><div class="tracking-axis"><span>Before</span><span>Day 1</span><span>Day 30</span></div></div></div><div class="tracking-legend"><span style="color:#aaa">Before</span><span style="color:#eee">Current</span></div></section>';
+    var heading=trackingHeading(active);
+    return '<section><header class="tracking-header"><div><p class="eyebrow">Day '+day+' of 30</p><div class="tracking-title-row"><h1>'+escapeHtml(heading.title)+'</h1>'+(readOnlyShare?'':'<button class="info-button" id="tracking-info" aria-label="About and manage tracking">i</button>')+'</div>'+heading.details+'</div><span class="tracking-day">'+formatDate(active.startDate)+'–'+formatDate(active.endDate)+'</span></header><div class="change-summary '+(metrics.change===null?'is-neutral':'')+'">'+escapeHtml(changeCopy)+'</div><p class="change-subtitle">Uses completed Daily Fat Use only.</p><div class="card tracking-chart-card"><div class="tracking-chart"><div class="tracking-plot">'+bars.join('')+'<span class="start-line"><span>Start</span></span>'+(beforeBottom===null?'':'<span class="average-line before" style="bottom:'+beforeBottom+'%"><span>Before '+Math.round(metrics.beforeMean)+'</span></span>')+(currentBottom===null?'':'<span class="average-line current" style="bottom:'+currentBottom+'%"><span>Current '+Math.round(metrics.currentMean)+'</span></span>')+'</div><div class="tracking-axis"><span>Before</span><span>Day 1</span><span>Day 30</span></div></div></div><div class="tracking-legend"><span style="color:#aaa">Before</span><span style="color:#eee">Current</span></div></section>';
   }
 
   function renderTracking(){
@@ -1326,7 +1367,8 @@
     target.innerHTML='<div class="history-list">'+items.map(function(item){
       var metrics=historyMetrics(item);
       var result=metrics.change===null?'—':Math.round(Math.abs(metrics.change))+'% '+(metrics.change>=0?'higher':'lower');
-      return '<article class="card history-card"><div class="history-card-head"><div><p class="eyebrow">'+(item.status==='stopped'?'Stopped':'Completed')+'</p><h2>'+escapeHtml(item.name)+'</h2></div><strong>'+escapeHtml(result)+'</strong></div><div class="history-meta"><span>'+formatDate(item.startDate)+'–'+formatDate(item.actualEndDate||item.endDate)+'</span><span>'+metrics.tracked.length+' measured '+(metrics.tracked.length===1?'day':'days')+'</span></div></article>';
+      var heading=trackingHeading(item);
+      return '<article class="card history-card"><div class="history-card-head"><div><p class="eyebrow">'+(item.status==='stopped'?'Stopped':'Completed')+'</p><h2>'+escapeHtml(heading.title)+'</h2>'+heading.details+'</div><strong>'+escapeHtml(result)+'</strong></div><div class="history-meta"><span>'+formatDate(item.startDate)+'–'+formatDate(item.actualEndDate||item.endDate)+'</span><span>'+metrics.tracked.length+' measured '+(metrics.tracked.length===1?'day':'days')+'</span></div></article>';
     }).join('')+'</div>';
   }
 
@@ -1390,23 +1432,55 @@
 
   function openStartDialog(){
     startMode='new';
-    configureStartDialog('What change do you want to track?','Add tracking',true,true,true);
+    trackingDraft=[];
+    configureStartDialog('What do you want to track?','Add tracking',true,true,true);
     document.getElementById('tracking-name').value='';
     document.getElementById('tracking-start').value=localToday;
     showStartForm();
   }
 
   function updateStartFormButton(){
-    var name=document.getElementById('tracking-name'),date=document.getElementById('tracking-start');
-    var nameReady=!name.required||!!name.value.trim();
+    var date=document.getElementById('tracking-start'),field=document.getElementById('tracking-name-field');
+    var nameReady=field.hidden||trackingDraft.length>0||!!typedTrackingChange();
     var dateReady=!date.required||!!date.value&&date.validity.valid;
     document.getElementById('tracking-form-submit').disabled=!(nameReady&&dateReady);
+  }
+
+  function typedTrackingChange(){
+    return document.getElementById('tracking-name').value.trim().slice(0,80);
+  }
+
+  function hasTrackingChange(text){
+    return trackingDraft.some(function(change){return change.text&&change.text.toLowerCase()===text.toLowerCase();});
+  }
+
+  function refreshTrackingChoices(){
+    var typed=typedTrackingChange(),reserved=typed&&!hasTrackingChange(typed)?1:0;
+    var add=document.getElementById('tracking-custom-add'),full=trackingDraft.length>=maxTrackingChanges;
+    add.hidden=!typed;add.disabled=full||!reserved;
+    var noRoom=trackingDraft.length+reserved>=maxTrackingChanges;
+    document.querySelectorAll('#tracking-ideas button:not([data-tracking-custom])').forEach(function(button){
+      button.disabled=noRoom||(button.hasAttribute('data-tracking-glp')?trackingDraft.some(function(change){return change.drug;}):hasTrackingChange(button.textContent.trim()));
+    });
+    updateStartFormButton();
+  }
+
+  function renderTrackingDraft(){
+    var selected=document.getElementById('tracking-selected'),full=trackingDraft.length>=maxTrackingChanges;
+    selected.innerHTML=trackingDraft.map(function(change,index){
+      var label=escapeHtml(trackingChangeLabel(change));
+      return '<li><span>'+label+'</span><button type="button" data-remove-change="'+index+'" aria-label="Remove '+label+'">×</button></li>';
+    }).join('');
+    selected.hidden=!trackingDraft.length;
+    document.getElementById('tracking-compose').hidden=full;
+    refreshTrackingChoices();
   }
 
   function showStartForm(){
     var date=document.getElementById('tracking-start');
     if(date.required) date.defaultValue=date.value;
-    updateStartFormButton();
+    document.getElementById('tracking-form-error').hidden=true;
+    renderTrackingDraft();
     document.getElementById('start-dialog').showModal();
   }
 
@@ -1417,16 +1491,38 @@
       ideas.hidden=!open;
       toggle.setAttribute('aria-expanded',String(open));
     }
+    function afterAdd(){
+      renderTrackingDraft();
+      if(trackingDraft.length===maxTrackingChanges){
+        setOpen(false);
+        document.querySelector('#tracking-selected li:last-child button').focus();
+      }
+    }
+    function addTyped(){
+      var text=typedTrackingChange();
+      if(!text||hasTrackingChange(text)||trackingDraft.length>=maxTrackingChanges) return;
+      trackingDraft.push({text:text});
+      name.value='';
+      afterAdd();
+      if(trackingDraft.length<maxTrackingChanges) toggle.focus();
+    }
+    document.getElementById('tracking-custom-add').addEventListener('click',addTyped);
+    document.getElementById('tracking-selected').addEventListener('click',function(event){
+      var remove=event.target.closest('[data-remove-change]');
+      if(!remove) return;
+      trackingDraft.splice(Number(remove.dataset.removeChange),1);
+      renderTrackingDraft();
+      toggle.focus();
+    });
     toggle.addEventListener('click',function(){setOpen(ideas.hidden);});
     ideas.addEventListener('click',function(event){
       var option=event.target.closest('button');
-      if(!option) return;
-      var custom=option.hasAttribute('data-tracking-custom');
-      if(!custom) name.value=option.textContent.trim();
-      setOpen(false);
-      if(custom){name.focus();name.select();}
-      else toggle.focus();
-      updateStartFormButton();
+      if(!option||option.disabled) return;
+      if(option.hasAttribute('data-tracking-custom')){setOpen(false);name.focus();name.select();return;}
+      if(option.hasAttribute('data-tracking-glp')){setOpen(false);openGlpDialog();return;}
+      trackingDraft.push({text:option.textContent.trim()});
+      afterAdd();
+      if(trackingDraft.length<maxTrackingChanges) toggle.focus();
     });
     name.addEventListener('input',function(){
       if(/[\r\n]/.test(name.value)){
@@ -1435,11 +1531,12 @@
         name.setSelectionRange(start,end);
       }
       setOpen(false);
+      refreshTrackingChoices();
     });
     name.addEventListener('keydown',function(event){
       if(event.key!=='Enter'||event.isComposing) return;
       event.preventDefault();
-      name.form.requestSubmit();
+      addTyped();
     });
     dialog.addEventListener('click',function(event){if(!field.contains(event.target)) setOpen(false);});
     dialog.addEventListener('keydown',function(event){
@@ -1451,13 +1548,47 @@
     dialog.addEventListener('close',function(){setOpen(false);});
   }
 
+  function openGlpDialog(){
+    var form=document.getElementById('tracking-glp-form');
+    form.reset();
+    form.dispatchEvent(new Event('input'));
+    document.getElementById('tracking-glp-dialog').showModal();
+  }
+
+  function bindGlpDialog(){
+    var dialog=document.getElementById('tracking-glp-dialog'),form=document.getElementById('tracking-glp-form');
+    var drug=document.getElementById('tracking-glp-drug'),other=document.getElementById('tracking-glp-other');
+    var dose=document.getElementById('tracking-glp-dose'),add=document.getElementById('tracking-glp-add');
+    function selectedDrug(){return drug.value==='other'?other.value.trim():drug.value;}
+    function update(){
+      document.getElementById('tracking-glp-other-field').hidden=drug.value!=='other';
+      add.disabled=!selectedDrug()||!dose.value.trim();
+    }
+    form.addEventListener('input',update);
+    form.addEventListener('change',update);
+    document.getElementById('tracking-glp-close').addEventListener('click',function(){dialog.close();});
+    dialog.addEventListener('close',function(){
+      if(document.getElementById('start-dialog').open){
+        var target=trackingDraft.length>=maxTrackingChanges?document.querySelector('#tracking-selected li:last-child button'):document.getElementById('tracking-ideas-toggle');
+        target.focus();
+      }
+    });
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      update();
+      if(add.disabled||trackingDraft.length>=maxTrackingChanges) return;
+      trackingDraft.push({drug:selectedDrug(),dose:dose.value.trim()});
+      renderTrackingDraft();
+      dialog.close();
+    });
+  }
+
   function configureStartDialog(title,button,showName,showStart,showNote){
     document.getElementById('start-dialog-title').textContent=title;
     document.getElementById('tracking-form-submit').textContent=button;
     document.getElementById('tracking-name-field').hidden=!showName;
     document.getElementById('tracking-start-field').hidden=!showStart;
     document.getElementById('tracking-form-note').hidden=!showNote;
-    document.getElementById('tracking-name').required=showName;
     document.getElementById('tracking-start').required=showStart;
   }
 
@@ -1498,8 +1629,9 @@
     var active=trackingState.tracking.active;if(!active) return;
     if(action==='edit-name'){
       startMode='edit-name';
-      configureStartDialog('Edit name','Save name',true,false,false);
-      document.getElementById('tracking-name').value=active.name;
+      trackingDraft=trackingChanges(active);
+      configureStartDialog('Edit changes','Save changes',true,false,false);
+      document.getElementById('tracking-name').value='';
       showStartForm();
     }else if(action==='edit-start'){
       startMode='edit-start';
@@ -1513,25 +1645,38 @@
   }
 
   async function saveStartForm(){
-    var name=document.getElementById('tracking-name').value.trim();
+    var dialog=document.getElementById('start-dialog');
     var start=document.getElementById('tracking-start').value;
     var current=trackingState.tracking.active;
-    if(startMode==='edit-name'){
-      if(!current||!name) return;
-      current.name=name.slice(0,80);
+    if(startMode==='edit-start'){
+      if(!current||!start) return;
+      dialog.close();
+      var okay=await confirmAction('Change the start date?','This will choose new Before days and recalculate the comparison.','Change date');
+      if(!okay) return;
+      Object.assign(current,{startDate:start,endDate:addDays(start,29),beforeDates:beforeDatesFor(start)});
       await saveTracking();renderTracking();renderLog();
       return;
     }
-    if(startMode==='edit-start'){
-      if(!current||!start) return;
-      var okay=await confirmAction('Change the start date?','This will choose new Before days and recalculate the comparison.','Change date');
-      if(!okay) return;
-      name=current.name;
+    var entries=trackingDraft.slice(),typed=typedTrackingChange();
+    if(typed&&entries.length<maxTrackingChanges&&!hasTrackingChange(typed)) entries.push({text:typed});
+    if(!entries.length||(startMode==='new'&&!start)||(startMode==='edit-name'&&!current)) return;
+    var id=startMode==='edit-name'?current.id:('tracking-'+Date.now());
+    if(!storeTrackingMedication(id,entries)){
+      var error=document.getElementById('tracking-form-error');
+      error.textContent='Couldn’t save these changes in this browser.';
+      error.hidden=false;
+      return;
     }
-    if(!name||!start) return;
-    var active=trackingState.tracking.active||{};
+    var changes=entries.filter(function(entry){return entry.text;}).map(function(entry){return entry.text;});
+    var name=changes.length>1?'Your changes':changes[0]||'Tracked change';
+    dialog.close();
+    if(startMode==='edit-name'){
+      Object.assign(current,{name:name,changes:changes});
+      await saveTracking();renderTracking();renderLog();
+      return;
+    }
     trackingState.tracking.active={
-      id:active.id||('tracking-'+Date.now()),name:name.slice(0,80),startDate:start,
+      id:id,name:name,changes:changes,startDate:start,
       endDate:addDays(start,29),actualEndDate:null,status:'active',beforeDates:beforeDatesFor(start)
     };
     await saveTracking();renderTracking();renderLog();switchView('tracking');
@@ -1691,6 +1836,7 @@
       updateStartFormButton();
     }
     bindTrackingIdeas(startDialog);
+    bindGlpDialog();
     document.getElementById('tracking-form-close').addEventListener('click',function(){startDialog.close();});
     startForm.addEventListener('input',updateStartFormButton);
     startForm.addEventListener('change',updateStartFormButton);
@@ -1705,7 +1851,6 @@
       event.preventDefault();
       updateStartFormButton();
       if(!startDialog.open||document.getElementById('tracking-form-submit').disabled) return;
-      startDialog.close();
       saveStartForm();
     });
     document.getElementById('tracking-info-dialog').addEventListener('close',function(){var action=this.returnValue;if(action&&action!=='cancel') handleInfoAction(action);});

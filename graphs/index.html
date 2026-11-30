@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261130-7">
+  <link rel="stylesheet" href="app.css?v=20261130-8">
 </head>
 <body>
   <div class="app-shell">
@@ -104,29 +104,58 @@
     <form method="dialog" id="start-form" autocomplete="off" novalidate>
       <button class="sheet-close" id="tracking-form-close" type="button" aria-label="Close" autofocus>×</button>
       <p class="eyebrow" id="start-dialog-eyebrow">Tracking</p>
-      <h2 id="start-dialog-title">What change do you want to track?</h2>
+      <h2 id="start-dialog-title">What do you want to track?</h2>
       <div class="field" id="tracking-name-field">
-        <label for="tracking-name"><span>Your change</span></label>
-        <div class="tracking-name-entry">
-          <textarea id="tracking-name" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80" placeholder="Type your own change" required></textarea>
-          <button class="tracking-ideas-toggle" id="tracking-ideas-toggle" type="button" aria-label="Suggested changes" aria-expanded="false" aria-controls="tracking-ideas"><i aria-hidden="true"></i></button>
+        <ul class="tracking-selected" id="tracking-selected" aria-label="Selected changes" hidden></ul>
+        <div id="tracking-compose">
+          <label for="tracking-name"><span>Add a change</span></label>
+          <div class="tracking-name-entry">
+            <textarea id="tracking-name" rows="1" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80" placeholder="Type your own change"></textarea>
+            <button class="tracking-custom-add" id="tracking-custom-add" type="button" aria-label="Add typed change" hidden>+</button>
+            <button class="tracking-ideas-toggle" id="tracking-ideas-toggle" type="button" aria-label="Suggested changes" aria-expanded="false" aria-controls="tracking-ideas"><i aria-hidden="true"></i></button>
+          </div>
+          <ul class="tracking-ideas" id="tracking-ideas" aria-label="Suggested changes" hidden>
+            <li class="tracking-custom"><button type="button" data-tracking-custom>Type your own…</button></li>
+            <li class="tracking-med-choice"><button type="button" id="tracking-glp-option" data-tracking-glp>GLP-1 medication <span aria-hidden="true">›</span></button></li>
+            <li><button type="button">Finish eating by 7 p.m.</button></li>
+            <li><button type="button">Eat fewer carbs at breakfast</button></li>
+            <li><button type="button">Take a walk after dinner</button></li>
+            <li><button type="button">Swap soda for water</button></li>
+            <li><button type="button">Skip my evening snack</button></li>
+            <li><button type="button">Go to bed earlier</button></li>
+          </ul>
         </div>
-        <ul class="tracking-ideas" id="tracking-ideas" aria-label="Suggested changes" hidden>
-          <li class="tracking-custom"><button type="button" data-tracking-custom>Type your own…</button></li>
-          <li><button type="button">Finish eating by 7 p.m.</button></li>
-          <li><button type="button">Eat fewer carbs at breakfast</button></li>
-          <li><button type="button">Take a walk after dinner</button></li>
-          <li><button type="button">Swap soda for water</button></li>
-          <li><button type="button">Skip my evening snack</button></li>
-          <li><button type="button">Go to bed earlier</button></li>
-        </ul>
       </div>
       <label class="field" id="tracking-start-field">
         <span>Start date</span>
         <input id="tracking-start" type="date" autocomplete="off" required>
       </label>
       <p class="form-note" id="tracking-form-note">FOX2 will compare the next 30 days with up to three earlier measured days.</p>
+      <p class="form-note" id="tracking-form-error" role="status" hidden></p>
       <button class="primary-button" id="tracking-form-submit" type="submit" disabled>Add tracking</button>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="tracking-glp-dialog" aria-labelledby="tracking-glp-title">
+    <form method="dialog" id="tracking-glp-form" autocomplete="off" novalidate>
+      <button class="sheet-close" id="tracking-glp-close" type="button" aria-label="Close" autofocus>×</button>
+      <p class="eyebrow">Tracking</p>
+      <h2 id="tracking-glp-title">GLP-1 medication</h2>
+      <label class="field"><span>Medication</span>
+        <select id="tracking-glp-drug">
+          <option value="">Choose a medication</option>
+          <option value="Semaglutide">Semaglutide</option>
+          <option value="Tirzepatide">Tirzepatide</option>
+          <option value="Liraglutide">Liraglutide</option>
+          <option value="Dulaglutide">Dulaglutide</option>
+          <option value="Exenatide">Exenatide</option>
+          <option value="other">Other…</option>
+        </select>
+      </label>
+      <label class="field" id="tracking-glp-other-field" hidden><span>Medication name</span><input type="text" id="tracking-glp-other" autocomplete="off" maxlength="80"></label>
+      <label class="field"><span>Current dose</span><input type="text" id="tracking-glp-dose" autocomplete="off" maxlength="40" placeholder="Dose and unit from your label"></label>
+      <p class="form-note">Medication details stay in this browser.</p>
+      <button class="primary-button" id="tracking-glp-add" type="submit" disabled>Add medication</button>
     </form>
   </dialog>
 
@@ -137,7 +166,7 @@
       <h2 id="tracking-info-title">Tracking a change</h2>
       <p class="sheet-copy">FOX2 compares your completed Daily Fat Use after Start with up to three completed days from before Start. Today is shown, but it does not count until the day is finished.</p>
       <dl class="date-list"><div><dt>Start</dt><dd id="info-start-date">—</dd></div><div><dt>End</dt><dd id="info-end-date">—</dd></div></dl>
-      <button class="sheet-action" value="edit-name">Edit name</button>
+      <button class="sheet-action" value="edit-name">Edit changes</button>
       <button class="sheet-action" value="edit-start">Change start date</button>
       <button class="sheet-action is-danger" value="stop">Stop tracking</button>
     </form>
@@ -189,6 +218,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261130-7"></script>
+  <script src="app.js?v=20261130-8"></script>
 </body>
 </html>
