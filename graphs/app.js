@@ -25,6 +25,7 @@
   var handoffExisting=false;
   var handoffNonce=String(Date.now())+Math.random();
   var selectedTodayDate='';
+  var selectedTrackingWeek='';
   var historyMode='measurements';
   var tagRows=new Map(),tagLoads=new Map(),tagDraft=null,tagSaving=false;
   var dayTags=[
@@ -1215,8 +1216,7 @@
     return '<article class="card tracking-intro"><h2>Track a change</h2><p class="tracking-intro-copy">Choose something you want to try. FOX2 will compare your Daily Fat Use for the next 30 days with your earlier days.</p><button class="primary-button" id="start-tracking-main" type="button">Add tracking</button></article>';
   }
 
-  function renderTrackingWeek(){
-    var monday=mondayFor(localToday);
+  function renderTrackingWeek(monday){
     var days=Array.from({length:7},function(_,index){
       var date=addDays(monday,index),record=date<=localToday?recordForDate(date):null;
       return {date:date,record:record,score:record&&Number.isFinite(record.displayDailyFatUse)?record.displayDailyFatUse:null};
@@ -1244,7 +1244,87 @@
       }
       return '<li class="tracking-week-day'+(today?' is-today':'')+'"><span class="sr-only">'+escapeHtml(label)+'</span><div class="tracking-week-slot" aria-hidden="true">'+bar+'<span class="tracking-week-value">'+value+'</span></div><span aria-hidden="true">'+escapeHtml(dayLabel)+'</span></li>';
     }).join('');
-    return '<section class="card tracking-week'+(populated?'':' is-empty')+'" aria-labelledby="tracking-week-title"><h2 id="tracking-week-title">This week</h2><p>Daily Fat Use</p><ul class="tracking-week-bars" aria-label="Daily Fat Use, Monday through Sunday">'+columns+'</ul>'+(populated?'':'<p class="tracking-week-empty">No measurements this week yet.</p>')+'</section>';
+    return '<ul class="tracking-week-bars" aria-label="Daily Fat Use, Monday through Sunday">'+columns+'</ul>'+(populated?'':'<p class="tracking-week-empty">No measurements this week.</p>');
+  }
+
+  function trackingWeekDates(){
+    var current=mondayFor(localToday),first=current;
+    Object.keys(dailyByDate).concat(payloadDays.map(function(day){return day.localDate;})).forEach(function(date){
+      if(date>=first) return;
+      var record=recordForDate(date);
+      if(record&&Number.isFinite(record.displayDailyFatUse)) first=mondayFor(date);
+    });
+    return Array.from({length:1+daysBetween(first,current)/7},function(_,i){return addDays(first,i*7);});
+  }
+
+  function renderTrackingWeekPager(){
+    return '<section class="card tracking-week" aria-labelledby="tracking-week-title">'
+      +'<header class="tracking-week-header"><button type="button" data-week-step="-1" aria-label="Previous week">‹</button>'
+      +'<div aria-live="polite"><h2 id="tracking-week-title">This week</h2><p class="tracking-week-range"></p></div>'
+      +'<button type="button" data-week-step="1" aria-label="Next week">›</button></header>'
+      +'<div class="tracking-week-viewport" role="region" aria-label="Weekly Daily Fat Use" tabindex="0"></div></section>';
+  }
+
+  function bindTrackingWeek(target){
+    var card=target.querySelector('.tracking-week');
+    var viewport=card.querySelector('.tracking-week-viewport'),weeks=trackingWeekDates(),last=weeks.length-1;
+    var index=weeks.indexOf(selectedTrackingWeek),width=0;
+    if(index<0) index=last;
+    var previous=card.querySelector('[data-week-step="-1"]'),next=card.querySelector('[data-week-step="1"]');
+    var title=card.querySelector('h2'),range=card.querySelector('.tracking-week-range');
+    var panels=weeks.map(function(){
+      var panel=document.createElement('div');
+      panel.className='tracking-week-panel';
+      panel.inert=true;
+      viewport.appendChild(panel);
+      return panel;
+    });
+    function showWeek(newIndex){
+      panels[index].inert=true;
+      index=newIndex;
+      panels[index].inert=false;
+      selectedTrackingWeek=weeks[index];
+      [index-1,index,index+1].forEach(function(i){
+        if(panels[i]&&!panels[i].firstChild) panels[i].innerHTML=renderTrackingWeek(weeks[i]);
+      });
+      previous.disabled=index===0;
+      next.disabled=index===last;
+      var options={month:'short',day:'numeric',timeZone:'UTC'};
+      var dates=formatDate(weeks[index],options)+' – '+formatDate(addDays(weeks[index],6),options);
+      title.textContent=index===last?'This week':dates;
+      range.textContent=index===last?dates+' · Daily Fat Use':'Daily Fat Use';
+    }
+    function resize(){
+      var newWidth=viewport.clientWidth;
+      if(!newWidth||newWidth===width) return;
+      width=newWidth;
+      viewport.scrollLeft=index*width;
+    }
+    function step(amount){
+      resize();
+      var destination=Math.max(0,Math.min(last,index+amount));
+      if(width&&destination!==index){
+        viewport.scrollTo({left:destination*width,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      }
+    }
+    viewport.addEventListener('scroll',function(){
+      if(!width||viewport.clientWidth!==width) return;
+      var visible=Math.max(0,Math.min(last,Math.round(viewport.scrollLeft/width)));
+      if(visible!==index) showWeek(visible);
+    },{passive:true});
+    previous.addEventListener('click',function(){step(-1);});
+    next.addEventListener('click',function(){step(1);});
+    viewport.addEventListener('keydown',function(event){
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight') return;
+      event.preventDefault();
+      step(event.key==='ArrowLeft'?-1:1);
+    });
+    showWeek(index);
+    resize();
+    if(typeof ResizeObserver==='function'){
+      target._weekResizeObserver=new ResizeObserver(resize);
+      target._weekResizeObserver.observe(viewport);
+    }
   }
 
   function barHtml(record,isToday){
@@ -1274,8 +1354,10 @@
   function renderTracking(){
     var target=document.getElementById('tracking-content');
     var active=trackingState.tracking.active;
-    var week=readOnlyShare?'':renderTrackingWeek();
+    if(target._weekResizeObserver) target._weekResizeObserver.disconnect();
+    var week=readOnlyShare?'':renderTrackingWeekPager();
     target.innerHTML=active?renderActiveTracking(active)+week:week+renderTrackingIntro();
+    if(!readOnlyShare) bindTrackingWeek(target);
     var start=document.getElementById('start-tracking-main');if(start) start.addEventListener('click',openStartDialog);
     var info=document.getElementById('tracking-info');if(info) info.addEventListener('click',openTrackingInfo);
   }
