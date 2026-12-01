@@ -1212,7 +1212,39 @@
 
   function renderTrackingIntro(){
     if(readOnlyShare) return '<article class="card tracking-intro"><p class="eyebrow">Shared snapshot</p><h1>No Tracking period</h1><p class="tracking-intro-copy">This frozen snapshot does not include a Tracking comparison.</p></article>';
-    return '<article class="card tracking-intro"><p class="eyebrow">Optional</p><h1>Track a change</h1><p class="tracking-intro-copy">See whether a change affects your daily fat use. Choose something you want to try. For the next 30 days, FOX2 will compare your Daily Fat Use with your earlier days.</p><div class="intro-diagram" aria-hidden="true"><i></i><i></i><i></i><span class="intro-start"><span>Start</span></span><i></i><i></i><i></i><i></i><i></i></div><button class="primary-button" id="start-tracking-main" type="button">Add tracking</button></article>';
+    return '<article class="card tracking-intro"><h2>Track a change</h2><p class="tracking-intro-copy">Choose something you want to try. FOX2 will compare your Daily Fat Use for the next 30 days with your earlier days.</p><button class="primary-button" id="start-tracking-main" type="button">Add tracking</button></article>';
+  }
+
+  function renderTrackingWeek(){
+    var monday=mondayFor(localToday);
+    var days=Array.from({length:7},function(_,index){
+      var date=addDays(monday,index),record=date<=localToday?recordForDate(date):null;
+      return {date:date,record:record,score:record&&Number.isFinite(record.displayDailyFatUse)?record.displayDailyFatUse:null};
+    });
+    var ceiling=Math.max.apply(null,[120].concat(days.map(function(day){return day.score||0;})));
+    var populated=days.some(function(day){return day.score!==null;});
+    var columns=days.map(function(day){
+      var date=day.date,score=day.score,today=date===localToday;
+      var partial=score!==null&&today&&day.record.dayState==='provisional';
+      var dayLabel=formatDate(date,{weekday:'short',timeZone:'UTC'});
+      var fullDate=formatDate(date,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
+      var label=fullDate+(score!==null?': '+score+(partial?' so far':''):date>localToday?': upcoming':': no measurements');
+      var bar='',value=date<=localToday?'—':'';
+      if(score!==null){
+        var height=Math.max(2,score/ceiling*100);
+        var color=dailyFatUseColor(score);
+        if(!partial&&day.record.readings&&day.record.readings.length){
+          var stops=scoreRingColorStops(buildTodayCurve(date,0,1440),1).map(function(stop){
+            return 'rgb('+stop.rgb.join(',')+') '+(stop.position*100).toFixed(2)+'%';
+          });
+          color='linear-gradient(to top,'+stops.join(',')+')';
+        }
+        bar='<i class="tracking-week-bar'+(partial?' is-partial':'')+'" style="height:'+height+'%;--bar-color:'+color+'"></i>';
+        value=String(score);
+      }
+      return '<li class="tracking-week-day'+(today?' is-today':'')+'"><span class="sr-only">'+escapeHtml(label)+'</span><div class="tracking-week-slot" aria-hidden="true">'+bar+'<span class="tracking-week-value">'+value+'</span></div><span aria-hidden="true">'+escapeHtml(dayLabel)+'</span></li>';
+    }).join('');
+    return '<section class="card tracking-week'+(populated?'':' is-empty')+'" aria-labelledby="tracking-week-title"><h2 id="tracking-week-title">This week</h2><p>Daily Fat Use</p><ul class="tracking-week-bars" aria-label="Daily Fat Use, Monday through Sunday">'+columns+'</ul>'+(populated?'':'<p class="tracking-week-empty">No measurements this week yet.</p>')+'</section>';
   }
 
   function barHtml(record,isToday){
@@ -1242,7 +1274,8 @@
   function renderTracking(){
     var target=document.getElementById('tracking-content');
     var active=trackingState.tracking.active;
-    target.innerHTML=active?renderActiveTracking(active):renderTrackingIntro();
+    var week=readOnlyShare?'':renderTrackingWeek();
+    target.innerHTML=active?renderActiveTracking(active)+week:week+renderTrackingIntro();
     var start=document.getElementById('start-tracking-main');if(start) start.addEventListener('click',openStartDialog);
     var info=document.getElementById('tracking-info');if(info) info.addEventListener('click',openTrackingInfo);
   }
