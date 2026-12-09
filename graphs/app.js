@@ -177,12 +177,16 @@
 
   function tierClass(record){ return record&&record.tierKey?'tier-'+record.tierKey:''; }
   var zoneStroke=['#22D3EE','#4ADE80','#A855F7','#FF8C00'];
+  // FOX3 3.783 uses a common orange fill for the area and goal-met bars.
+  var graphFillColor='#bd4900';
+  var graphLineColor='#ffb600';
+  var belowGoalBarColor='#808080';
+  var dailyGoalPoints=100;
+  var chartPalette='zones';
+  var chartPaletteKey='fox2-chart-palette';
   var zoneRgb=[[34,211,238],[74,222,128],[168,85,247],[255,140,0]];
   var zoneThresholds=[2.5,4.5,7.5];
   var zoneBlendWidth=.55;
-  // level-bands: stable horizontal tiers; time-columns: colors follow time.
-  // Both modes retain the same blended boundary colors and categorical dots.
-  var graphColorMode='level-bands';
   function zoneIndex(value){var rounded=Math.round(Number(value)||0);return rounded<=2?0:rounded<=4?1:rounded<=7?2:3;}
   function tierColor(value){ return zoneStroke[zoneIndex(value)]; }
   function measurementMarkerStyle(value,compact){
@@ -236,17 +240,11 @@
     return gradient;
   }
 
-  function graphColorGradient(ctx,samples,xForSample,baseline,top,ceiling,alpha){
-    return graphColorMode==='time-columns'
-      ?continuousTimeGradient(ctx,samples,xForSample,alpha)
-      :continuousZoneGradient(ctx,baseline,top,ceiling,alpha);
-  }
-
   function catmullSamples(knots){
     if(knots.length<2) return knots.slice();
     var first=knots[0],second=knots[1],last=knots[knots.length-1],beforeLast=knots[knots.length-2];
-    var reflectedFirst={x:2*first.x-second.x,y:2*first.y-second.y,value:2*first.value-second.value};
-    var reflectedLast={x:2*last.x-beforeLast.x,y:2*last.y-beforeLast.y,value:2*last.value-beforeLast.value};
+    var reflectedFirst={x:2*first.x-second.x,y:2*first.y-second.y};
+    var reflectedLast={x:2*last.x-beforeLast.x,y:2*last.y-beforeLast.y};
     var extended=[reflectedFirst].concat(knots).concat([reflectedLast]),samples=[];
     for(var i=0;i<knots.length-1;i++){
       var p0=extended[i],p1=extended[i+1],p2=extended[i+2],p3=extended[i+3];
@@ -255,8 +253,7 @@
         var t=step/steps,t2=t*t,t3=t2*t;
         samples.push({
           x:.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
-          y:.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3),
-          value:.5*((2*p1.value)+(-p0.value+p2.value)*t+(2*p0.value-5*p1.value+4*p2.value-p3.value)*t2+(-p0.value+3*p1.value-3*p2.value+p3.value)*t3)
+          y:.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3)
         });
       }
     }
@@ -264,17 +261,16 @@
     return samples;
   }
 
-  function drawZoneCurve(ctx,knots,baseline,lineWidth,shadowBlur,top,ceiling){
+  function drawHistoryCurve(ctx,knots,baseline,lineWidth,shadowBlur,top,ceiling){
     var samples=catmullSamples(knots);if(samples.length<2) return;
     ctx.beginPath();ctx.moveTo(samples[0].x,baseline);ctx.lineTo(samples[0].x,samples[0].y);
     for(var i=1;i<samples.length;i++) ctx.lineTo(samples[i].x,samples[i].y);
     ctx.lineTo(samples[samples.length-1].x,baseline);ctx.closePath();
-    var historyX=function(sample){return sample.x;};
-    ctx.fillStyle=graphColorGradient(ctx,samples,historyX,baseline,top,ceiling,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?graphFillColor:continuousZoneGradient(ctx,baseline,top,ceiling,.38);ctx.fill();
     ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(samples[0].x,samples[0].y);
     for(var lineIndex=1;lineIndex<samples.length;lineIndex++) ctx.lineTo(samples[lineIndex].x,samples[lineIndex].y);
-    ctx.strokeStyle=graphColorGradient(ctx,samples,historyX,baseline,top,ceiling,1);ctx.shadowColor='rgba(255,255,255,.24)';ctx.shadowBlur=shadowBlur;ctx.stroke();
+    ctx.strokeStyle=chartPalette==='orange'?graphLineColor:continuousZoneGradient(ctx,baseline,top,ceiling,1);ctx.shadowColor='rgba(255,255,255,.24)';ctx.shadowBlur=shadowBlur;ctx.stroke();
     ctx.shadowBlur=0;
   }
 
@@ -319,7 +315,7 @@
     for(var index=1;index<samples.length;index++) ctx.lineTo(x(samples[index].minute),y(samples[index].value));
     ctx.lineTo(x(samples[samples.length-1].minute),baseline);ctx.closePath();
     var todayX=function(sample){return x(sample.minute);};
-    ctx.fillStyle=continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?graphFillColor:continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
   }
 
   function drawTodayLine(ctx,samples,x,y){
@@ -327,7 +323,7 @@
     ctx.beginPath();ctx.moveTo(x(samples[0].minute),y(samples[0].value));
     for(var index=1;index<samples.length;index++) ctx.lineTo(x(samples[index].minute),y(samples[index].value));
     var todayX=function(sample){return x(sample.minute);};
-    ctx.strokeStyle=continuousTimeGradient(ctx,samples,todayX,1);ctx.lineWidth=2.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='rgba(255,255,255,.24)';ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle=chartPalette==='orange'?graphLineColor:continuousTimeGradient(ctx,samples,todayX,1);ctx.lineWidth=2.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='rgba(255,255,255,.24)';ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;
   }
 
   function modeledMidnightAnchor(date){
@@ -645,8 +641,8 @@
     target.innerHTML='<canvas aria-hidden="true"></canvas>';
     target.setAttribute('aria-label','Fat Use Zone measurements for '+formatDate(displayDate,{weekday:'long',month:'long',day:'numeric'}));
     var canvas=target.querySelector('canvas'),width=target.clientWidth,height=target.clientHeight,dpr=window.devicePixelRatio||1;
-    if(!width||!height) return;
     canvas.width=width*dpr;canvas.height=height*dpr;
+    if(!width||!height) return;
     var ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
     var base=height-24,padT=22,ceiling=curve.ceiling;
     var x=function(minute){return todayPlotX(minute,width);};
@@ -706,6 +702,14 @@
 
   function recordForDate(date){
     return dailyByDate[date]||payloadDays.find(function(day){return day.localDate===date;})||null;
+  }
+
+  function dailyGoalMet(value){
+    return Math.round(value)>=dailyGoalPoints;
+  }
+
+  function dailyBarColor(value){
+    return dailyGoalMet(value)?graphFillColor:belowGoalBarColor;
   }
 
   function dailyFatUseColor(value){
@@ -1232,8 +1236,8 @@
       var bar='',value=date<=localToday?'—':'';
       if(score!==null){
         var height=Math.max(2,score/ceiling*100);
-        var color=dailyFatUseColor(score);
-        if(!partial&&day.record.readings&&day.record.readings.length){
+        var color=chartPalette==='orange'?dailyBarColor(score):dailyFatUseColor(score);
+        if(chartPalette==='zones'&&!partial&&day.record.readings&&day.record.readings.length){
           var stops=scoreRingColorStops(buildTodayCurve(date,0,1440),1).map(function(stop){
             return 'rgb('+stop.rgb.join(',')+') '+(stop.position*100).toFixed(2)+'%';
           });
@@ -1330,7 +1334,7 @@
   function barHtml(record,isToday){
     if(!record||record.displayDailyFatUse===null) return '<i class="tracking-bar is-missing"></i>';
     var height=Math.max(3,Math.min(100,record.dailyFatUse/240*100));
-    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+dailyFatUseColor(record.dailyFatUse)+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
+    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+(chartPalette==='orange'?dailyBarColor(record.displayDailyFatUse):dailyFatUseColor(record.dailyFatUse))+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
   }
 
   function renderActiveTracking(active){
@@ -1449,9 +1453,14 @@
           var barDate=addDays(start,barDay),barRecord=dailyByDate[barDate]||null,barScore=barRecord&&barRecord.displayDailyFatUse!==null?Number(barRecord.displayDailyFatUse):null;
           if(barScore===null||!Number.isFinite(barScore)) continue;
           var barHeight=Math.max(3,Math.min(GRAPH_H,barScore/scoreCeiling*GRAPH_H)),barWidth=Math.min(28,bandWidth*.52),barX=gLeft+(barDay+.5)*bandWidth-barWidth/2,barY=gBottom-barHeight;
-          var barCurve=buildTodayCurve(barDate,0,1440),barStops=scoreRingColorStops(barCurve,1),barGradient=ctx.createLinearGradient(0,gBottom,0,barY);
-          barStops.forEach(function(stop){barGradient.addColorStop(Math.max(0,Math.min(1,stop.position)),'rgb('+stop.rgb.join(',')+')');});
-          ctx.fillStyle=barGradient;ctx.shadowColor='rgba(255,255,255,.12)';ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(barX,barY,barWidth,barHeight,[5,5,1,1]);ctx.fill();ctx.shadowBlur=0;
+          if(chartPalette==='orange'){
+            ctx.fillStyle=dailyBarColor(barScore);
+          }else{
+            var barCurve=buildTodayCurve(barDate,0,1440),barStops=scoreRingColorStops(barCurve,1),barGradient=ctx.createLinearGradient(0,gBottom,0,barY);
+            barStops.forEach(function(stop){barGradient.addColorStop(Math.max(0,Math.min(1,stop.position)),'rgb('+stop.rgb.join(',')+')');});
+            ctx.fillStyle=barGradient;
+          }
+          ctx.shadowColor='rgba(255,255,255,.12)';ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(barX,barY,barWidth,barHeight,[5,5,1,1]);ctx.fill();ctx.shadowBlur=0;
         }
       }else{
       var segments=[];
@@ -1466,7 +1475,7 @@
         segment.forEach(function(point){knots.push({minute:absoluteMinute(point),value:point.value});});
         if(segmentIndex===segments.length-1&&nextPoint&&(daysBetween(start,nextPoint.date)*1440+nextPoint.minute)-lastAbs<=1440) knots.push({minute:daysBetween(start,nextPoint.date)*1440+nextPoint.minute,value:nextPoint.value});
         else if(last.date<localToday) knots.push({minute:(Math.floor(lastAbs/1440)+1)*1440,value:0});
-        drawZoneCurve(ctx,knots.map(function(knot){return {x:xMinute(knot.minute),y:yValue(knot.value),value:knot.value};}),gBottom,1.5,0,gTop,ceiling);
+        drawHistoryCurve(ctx,knots.map(function(knot){return {x:xMinute(knot.minute),y:yValue(knot.value)};}),gBottom,1.5,0,gTop,ceiling);
       });
       ctx.restore();
       points.forEach(function(point,index){var xx=xMinute(absoluteMinute(point)),yy=yValue(point.value),color=tierColor(point.value),marker=measurementMarkerStyle(point.value,true);ctx.beginPath();ctx.arc(xx,yy,marker.radius,0,Math.PI*2);ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=marker.glow;ctx.fill();ctx.shadowBlur=0;if(index%2===1||index===points.length-1){ctx.fillStyle='#fff';ctx.font='bold '+marker.fontSize+'px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(Math.round(point.value),xx,yy-marker.radius-2);}});
@@ -1474,7 +1483,10 @@
       for(var labelIndex=0;labelIndex<7;labelIndex++){
         var center=gLeft+(labelIndex+.5)*bandWidth,date=addDays(start,labelIndex),record=dailyByDate[date]||null,average=record&&record.displayDailyFatUse!==null?String(record.displayDailyFatUse):'—';
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='12px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(dayLetters[labelIndex],center,gBottom+3);
-        ctx.fillStyle=record&&record.displayDailyFatUse!==null?dailyFatUseColor(record.dailyFatUse):'#666';ctx.font='19px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textBaseline='middle';ctx.fillText(average,center,gBottom+30);
+        ctx.fillStyle='#666';
+        if(record&&record.displayDailyFatUse!==null){
+          ctx.fillStyle=chartPalette==='orange'?(dailyGoalMet(record.displayDailyFatUse)?graphLineColor:'#fff'):dailyFatUseColor(record.dailyFatUse);
+        }ctx.font='19px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textBaseline='middle';ctx.fillText(average,center,gBottom+30);
       }
       rowTop+=GRAPH_H+LABEL_H+AVG_H+ROW_GAP;
     });
@@ -1960,7 +1972,27 @@
     }
   }
 
+  function bindChartPalette(){
+    var group=document.getElementById('chart-palette');
+    var shell=document.querySelector('.app-shell');
+    try{if(localStorage.getItem(chartPaletteKey)==='orange') chartPalette='orange';}catch(error){}
+    group.querySelector('input[value="'+chartPalette+'"]').checked=true;
+    shell.dataset.chartPalette=chartPalette;
+    group.addEventListener('change',function(event){
+      chartPalette=event.target.value==='orange'?'orange':'zones';
+      shell.dataset.chartPalette=chartPalette;
+      try{localStorage.setItem(chartPaletteKey,chartPalette);}catch(error){}
+      if(document.getElementById('today-content').hidden) return;
+      var card=document.querySelector('[data-day-slot="current"] .timeline-card');
+      renderDayChart(recordForDate(selectedTodayDate),selectedTodayDate,card.querySelector('.day-chart'),card.querySelector('.empty-copy'));
+      refreshDayPager();
+      renderTracking();
+      renderHistory();
+    });
+  }
+
   function bindUi(){
+    bindChartPalette();
     var tabs=Array.from(document.querySelectorAll('.tab'));
     tabs.forEach(function(tab,index){
       tab.addEventListener('click',function(){

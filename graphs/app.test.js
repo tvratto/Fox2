@@ -1,6 +1,7 @@
 const assert=require('assert');
 const fs=require('fs');
 const path=require('path');
+const vm=require('vm');
 
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const app=fs.readFileSync(path.join(__dirname,'app.js'),'utf8');
@@ -101,8 +102,63 @@ assert.ok(app.includes("dx<-threshold||(fast&&velocity<0))&&historyMode==='measu
   'a left swipe should open Daily Fat Use bars and a right swipe should return to measurements');
 assert.ok(app.includes('history-mode-track')&&app.includes('history-mode-panel')&&css.includes('.history-mode-track.is-dragging{transition:none}'),
   'both History views should remain mounted side by side for a real snapping transition');
-assert.ok(app.includes('barStops=scoreRingColorStops(barCurve,1)')&&app.includes('barGradient.addColorStop'),
-  'Daily Fat Use bars should reuse each day’s area-weighted graph colors');
+assert.ok(app.includes('ctx.fillStyle=dailyBarColor(barScore)'),
+  'History bars should use the shared daily score palette');
+assert.ok(app.includes('?dailyBarColor(score):dailyFatUseColor(score)')&&app.includes('dailyBarColor(record.displayDailyFatUse)'),
+  'both Tracking charts should use the same daily score palette');
+
+const savedPalette=new Map();
+function chartSession(){
+  let change;
+  const shell={dataset:{}};
+  const radios={zones:{checked:false},orange:{checked:false}};
+  const group={
+    querySelector(selector){return radios[selector.split('"')[1]];},
+    addEventListener(type,listener){assert.equal(type,'change');change=listener;}
+  };
+  const sandbox={
+    window:{location:{search:''}},URLSearchParams,
+    localStorage:{getItem:key=>savedPalette.get(key),setItem:(key,value)=>savedPalette.set(key,value)},
+    document:{
+      getElementById:id=>id==='chart-palette'?group:{hidden:true},
+      querySelector:()=>shell
+    }
+  };
+  vm.runInNewContext(app.replace('  init();','  bindChartPalette();globalThis.chartColors={drawTodayArea,drawTodayLine,drawHistoryCurve,dailyBarColor};'),sandbox);
+  return {...sandbox.chartColors,radios,shell,choose:value=>change({target:{value}})};
+}
+function drawCurves(session){
+  const drawn=[];
+  const canvas={
+    beginPath(){},moveTo(){},lineTo(){},closePath(){},
+    createLinearGradient(){return {stops:[],addColorStop(offset,color){this.stops.push([offset,color]);}};},
+    fill(){drawn.push(this.fillStyle);},stroke(){drawn.push(this.strokeStyle);}
+  };
+  const samples=[{minute:0,value:1},{minute:1,value:8}];
+  const identity=value=>value;
+  session.drawTodayArea(canvas,samples,10,identity,identity);
+  session.drawTodayLine(canvas,samples,identity,identity);
+  session.drawHistoryCurve(canvas,[{x:0,y:1},{x:1,y:8}],10,1.5,0,0,8);
+  return drawn.map(style=>style.stops||style);
+}
+assert.ok(html.indexOf('id="tab-log"')<html.indexOf('id="chart-palette"')&&html.includes('name="chart-palette" value="zones" checked'),
+  'the separate chart palette radio group should sit beside the tabs and default to Zones');
+const session=chartSession();
+assert.equal(session.shell.dataset.chartPalette,'zones');
+assert.equal(session.radios.zones.checked,true);
+const zoneCurves=drawCurves(session);
+assert.ok(zoneCurves.every(stops=>stops.length>1),'the original palette should retain both curve gradients');
+session.choose('orange');
+assert.equal(session.shell.dataset.chartPalette,'orange');
+assert.deepEqual(drawCurves(session),['#bd4900','#ffb600','#bd4900','#ffb600'],
+  'Orange should draw daily and History curves with the firmware palette');
+[0,99,99.49].forEach(score=>assert.equal(session.dailyBarColor(score),'#808080'));
+[99.5,100,101,181].forEach(score=>assert.equal(session.dailyBarColor(score),'#bd4900'));
+const reloaded=chartSession();
+assert.equal(reloaded.radios.orange.checked,true);
+assert.deepEqual(drawCurves(reloaded),drawCurves(session));
+reloaded.choose('zones');
+assert.deepEqual(drawCurves(reloaded),zoneCurves);
 assert.ok(css.includes('.history-view-indicator')&&css.includes('top:21px;right:13px')&&css.includes('touch-action:pan-y')&&!css.includes('.history-pager'),
   'History should show a quiet upper-right two-page indicator while preserving vertical scrolling');
 assert.ok(app.includes('function modeledMidnightAnchor(date)')&&app.includes('1.03+.714*lastValue'),
@@ -111,14 +167,6 @@ assert.ok(app.includes('synthetic:true')&&app.includes('curvePoints=actual.slice
   'modeled midnight anchors should shape the curve without becoming measurement markers');
 assert.ok(app.includes('var anchorValue=modeledMidnightAnchor(boundaryDate)')&&app.includes('if(anchorValue>0) curvePoints.push'),
   'a modeled anchor should end a measured day without drawing a synthetic curve across an empty day');
-assert.ok(app.includes('function continuousZoneGradient(ctx,baseline,top,ceiling,alpha)'),
-  'History should retain its established continuous tier gradient');
-assert.ok(app.includes('zoneBlendWidth=.55'),
-  'tier transitions should blend across a controlled Zone-width');
-assert.ok(app.includes("var graphColorMode='level-bands'"),
-  'horizontal level bands should remain the shipped graph-color default');
-assert.ok(app.includes("graphColorMode==='time-columns'")&&app.includes('function continuousTimeGradient'),
-  'the vertical time-column treatment should remain available through one renderer switch');
 assert.ok(app.includes('color=tierColor(item.value)')&&app.includes('color=tierColor(point.value)'),
   'actual measurement dots should retain categorical tier colors');
 
@@ -141,8 +189,8 @@ assert.ok(html.includes('id="day-rail"')&&app.includes('data-rail-date')&&app.in
   'the October date strip should select the daily graph');
 assert.equal((html.match(/class="timeline-score-button"/g)||[]).length,1,
   'Today should show one score above the selected day’s curve');
-assert.ok(app.includes('continuousTimeGradient(ctx,samples,todayX,.38)')&&app.includes('curve=buildTodayCurve(displayDate)'),
-  'Today should draw the constrained curve in October-style time colors');
+assert.ok(app.includes('drawTodayArea(ctx,samples,base,x,y)')&&app.includes('curve=buildTodayCurve(displayDate)'),
+  'Today should draw the filled constrained curve for the selected date');
 assert.ok(app.includes("item.date===displayDate")&&app.includes("ctx.fillText(pair[1],x(pair[0]),base+17)"),
   'Today should label the selected day’s own readings and times');
 assert.ok(html.includes('id="day-tag-tray"')&&app.includes("method:row?'PATCH':'POST'")&&app.includes("select=events,tray_tags,note,updated_at"),
