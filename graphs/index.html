@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261209-2">
+  <link rel="stylesheet" href="app.css?v=20261209-3">
 </head>
 <body>
   <div class="app-shell" data-chart-palette="zones">
@@ -17,11 +17,10 @@
         <button class="tab" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" data-view="history" tabindex="-1">History</button>
         <button class="tab" id="tab-log" role="tab" aria-selected="false" aria-controls="panel-log" data-view="log" tabindex="-1">Log</button>
       </nav>
-      <fieldset class="chart-palette" id="chart-palette">
-        <legend class="sr-only">Chart colors</legend>
-        <label><input class="sr-only" type="radio" name="chart-palette" value="zones" checked><span>Zones</span></label>
-        <label><input class="sr-only" type="radio" name="chart-palette" value="orange"><span>Orange</span></label>
-      </fieldset>
+      <label class="chart-palette" title="Use orange charts">
+        <input class="sr-only" type="checkbox" role="switch" id="chart-palette" aria-label="Orange charts">
+        <span class="chart-palette-track" aria-hidden="true"></span>
+      </label>
       <button class="utility-button" id="utility-button" type="button" aria-label="Share or export" aria-haspopup="dialog">•••</button>
     </header>
 
@@ -229,6 +228,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261209-2"></script>
+  <script src="app.js?v=20261209-3"></script>
 </body>
 </html>

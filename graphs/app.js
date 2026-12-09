@@ -178,7 +178,8 @@
   function tierClass(record){ return record&&record.tierKey?'tier-'+record.tierKey:''; }
   var zoneStroke=['#22D3EE','#4ADE80','#A855F7','#FF8C00'];
   // FOX3 3.783 uses a common orange fill for the area and goal-met bars.
-  var graphFillColor='#bd4900';
+  var orangeFillBottom='#e9843b';
+  var orangeFillTop='#8f3508';
   var graphLineColor='#ffb600';
   var belowGoalBarColor='#808080';
   var dailyGoalPoints=100;
@@ -214,6 +215,13 @@
   function zoneRgba(value,alpha){
     var rgb=blendedZoneRgb(value);
     return 'rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+alpha+')';
+  }
+
+  function orangeFillGradient(ctx,baseline,top){
+    var gradient=ctx.createLinearGradient(0,baseline,0,Math.min(baseline-1,top));
+    gradient.addColorStop(0,orangeFillBottom);
+    gradient.addColorStop(1,orangeFillTop);
+    return gradient;
   }
 
   function continuousZoneGradient(ctx,baseline,top,ceiling,alpha){
@@ -266,7 +274,7 @@
     ctx.beginPath();ctx.moveTo(samples[0].x,baseline);ctx.lineTo(samples[0].x,samples[0].y);
     for(var i=1;i<samples.length;i++) ctx.lineTo(samples[i].x,samples[i].y);
     ctx.lineTo(samples[samples.length-1].x,baseline);ctx.closePath();
-    ctx.fillStyle=chartPalette==='orange'?graphFillColor:continuousZoneGradient(ctx,baseline,top,ceiling,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,top):continuousZoneGradient(ctx,baseline,top,ceiling,.38);ctx.fill();
     ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(samples[0].x,samples[0].y);
     for(var lineIndex=1;lineIndex<samples.length;lineIndex++) ctx.lineTo(samples[lineIndex].x,samples[lineIndex].y);
@@ -309,13 +317,13 @@
   }
 
 
-  function drawTodayArea(ctx,samples,baseline,x,y){
+  function drawTodayArea(ctx,samples,baseline,top,x,y){
     if(samples.length<2) return;
     ctx.beginPath();ctx.moveTo(x(samples[0].minute),baseline);ctx.lineTo(x(samples[0].minute),y(samples[0].value));
     for(var index=1;index<samples.length;index++) ctx.lineTo(x(samples[index].minute),y(samples[index].value));
     ctx.lineTo(x(samples[samples.length-1].minute),baseline);ctx.closePath();
     var todayX=function(sample){return x(sample.minute);};
-    ctx.fillStyle=chartPalette==='orange'?graphFillColor:continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,top):continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
   }
 
   function drawTodayLine(ctx,samples,x,y){
@@ -663,7 +671,7 @@
       if(readings.length){
         var reveal=animation&&progress<1?animation.fromMinute+(animation.toMinute-animation.fromMinute)*progress:curve.end;
         ctx.save();ctx.beginPath();ctx.rect(0,padT,x(reveal),base-padT);ctx.clip();
-        curve.segments.forEach(function(samples){drawTodayArea(ctx,samples,base,x,y);});
+        curve.segments.forEach(function(samples){drawTodayArea(ctx,samples,base,padT,x,y);});
         ctx.restore();
         curve.segments.forEach(function(samples){drawTodayLine(ctx,samples,x,y);});
       }
@@ -708,8 +716,8 @@
     return Math.round(value)>=dailyGoalPoints;
   }
 
-  function dailyBarColor(value){
-    return dailyGoalMet(value)?graphFillColor:belowGoalBarColor;
+  function dailyBarBackground(value){
+    return dailyGoalMet(value)?'linear-gradient(to top,'+orangeFillBottom+','+orangeFillTop+')':belowGoalBarColor;
   }
 
   function dailyFatUseColor(value){
@@ -1236,7 +1244,7 @@
       var bar='',value=date<=localToday?'—':'';
       if(score!==null){
         var height=Math.max(2,score/ceiling*100);
-        var color=chartPalette==='orange'?dailyBarColor(score):dailyFatUseColor(score);
+        var color=chartPalette==='orange'?dailyBarBackground(score):dailyFatUseColor(score);
         if(chartPalette==='zones'&&!partial&&day.record.readings&&day.record.readings.length){
           var stops=scoreRingColorStops(buildTodayCurve(date,0,1440),1).map(function(stop){
             return 'rgb('+stop.rgb.join(',')+') '+(stop.position*100).toFixed(2)+'%';
@@ -1334,7 +1342,7 @@
   function barHtml(record,isToday){
     if(!record||record.displayDailyFatUse===null) return '<i class="tracking-bar is-missing"></i>';
     var height=Math.max(3,Math.min(100,record.dailyFatUse/240*100));
-    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+(chartPalette==='orange'?dailyBarColor(record.displayDailyFatUse):dailyFatUseColor(record.dailyFatUse))+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
+    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+(chartPalette==='orange'?dailyBarBackground(record.displayDailyFatUse):dailyFatUseColor(record.dailyFatUse))+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
   }
 
   function renderActiveTracking(active){
@@ -1454,7 +1462,7 @@
           if(barScore===null||!Number.isFinite(barScore)) continue;
           var barHeight=Math.max(3,Math.min(GRAPH_H,barScore/scoreCeiling*GRAPH_H)),barWidth=Math.min(28,bandWidth*.52),barX=gLeft+(barDay+.5)*bandWidth-barWidth/2,barY=gBottom-barHeight;
           if(chartPalette==='orange'){
-            ctx.fillStyle=dailyBarColor(barScore);
+            ctx.fillStyle=dailyGoalMet(barScore)?orangeFillGradient(ctx,gBottom,barY):belowGoalBarColor;
           }else{
             var barCurve=buildTodayCurve(barDate,0,1440),barStops=scoreRingColorStops(barCurve,1),barGradient=ctx.createLinearGradient(0,gBottom,0,barY);
             barStops.forEach(function(stop){barGradient.addColorStop(Math.max(0,Math.min(1,stop.position)),'rgb('+stop.rgb.join(',')+')');});
@@ -1973,13 +1981,13 @@
   }
 
   function bindChartPalette(){
-    var group=document.getElementById('chart-palette');
+    var toggle=document.getElementById('chart-palette');
     var shell=document.querySelector('.app-shell');
     try{if(localStorage.getItem(chartPaletteKey)==='orange') chartPalette='orange';}catch(error){}
-    group.querySelector('input[value="'+chartPalette+'"]').checked=true;
+    toggle.checked=chartPalette==='orange';
     shell.dataset.chartPalette=chartPalette;
-    group.addEventListener('change',function(event){
-      chartPalette=event.target.value==='orange'?'orange':'zones';
+    toggle.addEventListener('change',function(){
+      chartPalette=toggle.checked?'orange':'zones';
       shell.dataset.chartPalette=chartPalette;
       try{localStorage.setItem(chartPaletteKey,chartPalette);}catch(error){}
       if(document.getElementById('today-content').hidden) return;
