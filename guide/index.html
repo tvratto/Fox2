@@ -49,45 +49,18 @@
       max-width:390px; margin:0; color:var(--muted); font-size:18px; line-height:1.48;
     }
     .device-card {
-      position:relative; overflow:hidden; margin:26px 0 14px; min-height:224px;
-      display:grid; grid-template-columns:132px 1fr; align-items:center; gap:16px;
-      padding:20px; border:1px solid var(--line); border-radius:26px;
-      background:radial-gradient(circle at 12% 18%,rgba(255,148,31,.16),transparent 42%),var(--card);
+      display:grid; grid-template-columns:minmax(0, .95fr) minmax(0, 1fr);
+      align-items:center; gap:18px; margin:26px 0 14px; padding:18px;
+      border:1px solid var(--line); border-radius:26px;
+      background:radial-gradient(ellipse at 22% 37%,rgba(255,148,31,.15),transparent 62%),var(--card);
     }
-    .device {
-      position:relative; width:120px; height:194px; margin:auto;
-      border:2px solid #33363b; border-radius:52px 52px 64px 64px;
-      background:linear-gradient(150deg,#303238,#17181b 56%,#25272b);
-      box-shadow:inset 0 2px 4px rgba(255,255,255,.08),0 18px 30px rgba(0,0,0,.35);
-    }
-    .mouthpiece {
-      position:absolute; width:72px; height:31px; right:-42px; top:4px;
-      border:2px solid rgba(255,255,255,.4); border-radius:8px 17px 17px 8px;
-      background:linear-gradient(180deg,#f6f9ff,#b9c2cf); transform:rotate(-13deg);
-      transform-origin:left center;
-    }
-    .screen {
-      position:absolute; left:18px; top:34px; width:84px; height:72px;
-      padding:6px 5px; border:2px solid #4b4f56; border-radius:8px; background:#020304;
-      box-shadow:0 0 0 2px #111;
-    }
-    .screen-top { color:var(--cyan); font-size:7px; line-height:1; text-align:center; margin-bottom:6px; }
-    .menu-line { height:13px; color:#aaa; font-size:7px; display:flex; align-items:center; justify-content:center; }
-    .menu-line.active { border-radius:7px; background:var(--cyan); color:#001011; font-weight:900; }
-    .side-button {
-      position:absolute; left:22px; top:122px; width:34px; height:16px;
-      border:2px solid #202124; border-radius:999px; background:linear-gradient(#ffad45,#ff7d00);
-    }
-    .main-button {
-      position:absolute; right:20px; top:132px; width:42px; height:42px;
-      border:4px solid #22252a; border-radius:50%;
-      background:radial-gradient(circle at 38% 34%,#fff 0 18%,#d5d9de 38%,#858b92 73%,#f3f4f5 76%);
+    .device-image {
+      display:block; width:100%; max-width:176px; height:auto; margin:auto;
+      filter:drop-shadow(0 9px 12px rgba(0,0,0,.36));
     }
     .device-copy h2 { margin:0 0 8px; font-size:23px; line-height:1.08; letter-spacing:-.02em; }
     .device-copy p { margin:0; color:var(--muted); font-size:16px; line-height:1.47; }
-    .control-key { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; color:#fff; font-weight:780; }
-    .key-orange { width:25px; height:12px; border-radius:999px; background:var(--orange); }
-    .key-white { width:15px; height:15px; border-radius:50%; background:#edf0f3; box-shadow:inset 0 0 0 2px #a8adb3; }
+    .device-copy strong { color:var(--text); font-weight:780; }
     .section-label {
       margin:30px 2px 12px; color:rgba(255,255,255,.58); font-size:12px;
       font-weight:850; letter-spacing:.13em; text-transform:uppercase;
@@ -125,8 +98,7 @@
     .contact:active { color:#fff; }
     @media (max-width:370px) {
       h1 { font-size:37px; }
-      .device-card { grid-template-columns:108px 1fr; padding:16px; gap:12px; }
-      .device { transform:scale(.86); transform-origin:center; margin-left:-6px; }
+      .device-card { padding:14px; gap:12px; }
       .device-copy h2 { font-size:20px; }
       .device-copy p, .step p, .tips li { font-size:15px; }
     }
@@ -144,20 +116,11 @@
     <p class="lede">A FOX2 measurement takes about a minute. Follow the prompts on the device.</p>
 
     <section class="device-card" aria-labelledby="start-title">
-      <div class="device" aria-hidden="true">
-        <div class="mouthpiece"></div>
-        <div class="screen">
-          <div class="screen-top">FOX2</div>
-          <div class="menu-line active">Measure</div>
-          <div class="menu-line">Data</div>
-          <div class="menu-line">Settings</div>
-        </div>
-        <div class="side-button"></div>
-        <div class="main-button"></div>
-      </div>
+      <img class="device-image" src="fox2-measure-device.webp" width="540" height="874"
+        alt="FOX2 with an orange mouthpiece and Measure highlighted. The small orange button sits above and to the left of the illuminated round button.">
       <div class="device-copy">
         <h2 id="start-title">Turn on and start</h2>
-        <p>Hold the <span class="control-key"><span class="key-white"></span>white button</span> for two seconds. Use the <span class="control-key"><span class="key-orange"></span>orange button</span> to highlight <strong>Measure</strong>, then press the white button.</p>
+        <p>Hold the <strong>large round button</strong> for two seconds. Use the <strong>small orange button</strong> to highlight <strong>Measure</strong>. Press the round button to start.</p>
       </div>
     </section>
 
