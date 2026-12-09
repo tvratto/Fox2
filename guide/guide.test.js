@@ -10,6 +10,7 @@ assert.ok(source.includes('Turn on and start'));
 assert.ok(source.includes('src="fox2-measure-device.webp"'));
 assert.ok(fs.existsSync(__dirname+'/fox2-measure-device.webp'));
 assert.ok(source.includes('large round button')&&source.includes('small orange button'));
+assert.ok(source.includes('then let go.</p>')&&source.includes('once to start.</p>'));
 assert.ok(source.includes('Warm up'));
 assert.ok(source.includes('Take a deep breath and blow'));
 assert.ok(source.includes('See your result'));
