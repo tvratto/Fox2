@@ -123,14 +123,14 @@ function chartSession(){
       querySelector:()=>shell
     }
   };
-  vm.runInNewContext(app.replace('  init();','  bindChartPalette();globalThis.chartColors={drawTodayArea,drawTodayLine,drawHistoryCurve,dailyBarBackground,orangeFillGradient};'),sandbox);
+  vm.runInNewContext(app.replace('  init();','  bindChartPalette();globalThis.chartColors={drawTodayArea,drawTodayLine,drawHistoryCurve,dailyBarBackground,orangeFillGradient,setTimelineScore};'),sandbox);
   return {...sandbox.chartColors,toggle,shell,choose:checked=>{toggle.checked=checked;change();}};
 }
-function drawCurves(session){
+function drawCurves(session,gradients=[]){
   const drawn=[];
   const canvas={
     beginPath(){},moveTo(){},lineTo(){},closePath(){},
-    createLinearGradient(){return {stops:[],addColorStop(offset,color){this.stops.push([offset,color]);}};},
+    createLinearGradient(...coordinates){gradients.push(coordinates);return {stops:[],addColorStop(offset,color){this.stops.push([offset,color]);}};},
     fill(){drawn.push(this.fillStyle);},stroke(){drawn.push(this.strokeStyle);}
   };
   const samples=[{minute:0,value:1},{minute:1,value:8}];
@@ -149,7 +149,7 @@ const zoneCurves=drawCurves(session);
 assert.ok(zoneCurves.every(stops=>stops.length>1),'the original palette should retain both curve gradients');
 session.choose(true);
 assert.equal(session.shell.dataset.chartPalette,'orange');
-const orangeStops=[[0,'#e9843b'],[1,'#8f3508']];
+const orangeStops=[[0,'#ffb367'],[1,'#762907']];
 let orangeGradientCoordinates;
 session.orangeFillGradient({
   createLinearGradient(...args){orangeGradientCoordinates=args;return {addColorStop(){}};}
@@ -157,10 +157,24 @@ session.orangeFillGradient({
 assert.deepEqual(orangeGradientCoordinates,[0,80,0,10],
   'the light orange stop should anchor to the bottom and the dark stop to the top');
 
-assert.deepEqual(drawCurves(session),[orangeStops,'#ffb600',orangeStops,'#ffb600'],
-  'Orange should draw daily and History curves with the firmware palette');
+const orangeCurveGradients=[];
+assert.deepEqual(drawCurves(session,orangeCurveGradients),[orangeStops,'#ffb600',orangeStops,'#ffb600'],
+  'Orange should draw daily and History curves with the orange gradient');
+assert.deepEqual(orangeCurveGradients,[[0,10,0,1],[0,10,0,1]],
+  'short curves should still use the full gradient between the baseline and plotted peak');
+
+let goalColor;
+const scoreText={classList:{toggle(name,active){assert.equal(name,'is-goal-met');goalColor=active;}}};
+session.setTimelineScore(scoreText,99);
+assert.equal(scoreText.textContent,'99');
+assert.equal(goalColor,false);
+session.setTimelineScore(scoreText,100);
+assert.equal(scoreText.textContent,'100');
+assert.equal(goalColor,true);
+assert.ok(/class="timeline-score-value"[^>]*>[^<]*<\/strong>\s*<span>points<\/span>/.test(html),
+  'Today should place points after the number');
 [0,99,99.49].forEach(score=>assert.equal(session.dailyBarBackground(score),'#808080'));
-[99.5,100,101,181].forEach(score=>assert.equal(session.dailyBarBackground(score),'linear-gradient(to top,#e9843b,#8f3508)'));
+[99.5,100,101,181].forEach(score=>assert.equal(session.dailyBarBackground(score),'linear-gradient(to top,#ffb367,#762907)'));
 const reloaded=chartSession();
 assert.equal(reloaded.toggle.checked,true);
 assert.deepEqual(drawCurves(reloaded),drawCurves(session));

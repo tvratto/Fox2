@@ -177,9 +177,9 @@
 
   function tierClass(record){ return record&&record.tierKey?'tier-'+record.tierKey:''; }
   var zoneStroke=['#22D3EE','#4ADE80','#A855F7','#FF8C00'];
-  // FOX3 3.783 uses a common orange fill for the area and goal-met bars.
-  var orangeFillBottom='#e9843b';
-  var orangeFillTop='#8f3508';
+  // Use the same orange gradient for graph areas and goal-met bars.
+  var orangeFillBottom='#ffb367';
+  var orangeFillTop='#762907';
   var graphLineColor='#ffb600';
   var belowGoalBarColor='#808080';
   var dailyGoalPoints=100;
@@ -272,9 +272,13 @@
   function drawHistoryCurve(ctx,knots,baseline,lineWidth,shadowBlur,top,ceiling){
     var samples=catmullSamples(knots);if(samples.length<2) return;
     ctx.beginPath();ctx.moveTo(samples[0].x,baseline);ctx.lineTo(samples[0].x,samples[0].y);
-    for(var i=1;i<samples.length;i++) ctx.lineTo(samples[i].x,samples[i].y);
+    var peak=samples[0].y;
+    for(var i=1;i<samples.length;i++){
+      ctx.lineTo(samples[i].x,samples[i].y);
+      peak=Math.min(peak,samples[i].y);
+    }
     ctx.lineTo(samples[samples.length-1].x,baseline);ctx.closePath();
-    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,top):continuousZoneGradient(ctx,baseline,top,ceiling,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,Math.max(top,peak)):continuousZoneGradient(ctx,baseline,top,ceiling,.38);ctx.fill();
     ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(samples[0].x,samples[0].y);
     for(var lineIndex=1;lineIndex<samples.length;lineIndex++) ctx.lineTo(samples[lineIndex].x,samples[lineIndex].y);
@@ -319,11 +323,16 @@
 
   function drawTodayArea(ctx,samples,baseline,top,x,y){
     if(samples.length<2) return;
-    ctx.beginPath();ctx.moveTo(x(samples[0].minute),baseline);ctx.lineTo(x(samples[0].minute),y(samples[0].value));
-    for(var index=1;index<samples.length;index++) ctx.lineTo(x(samples[index].minute),y(samples[index].value));
+    var peak=y(samples[0].value);
+    ctx.beginPath();ctx.moveTo(x(samples[0].minute),baseline);ctx.lineTo(x(samples[0].minute),peak);
+    for(var index=1;index<samples.length;index++){
+      var sampleY=y(samples[index].value);
+      ctx.lineTo(x(samples[index].minute),sampleY);
+      peak=Math.min(peak,sampleY);
+    }
     ctx.lineTo(x(samples[samples.length-1].minute),baseline);ctx.closePath();
     var todayX=function(sample){return x(sample.minute);};
-    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,top):continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
+    ctx.fillStyle=chartPalette==='orange'?orangeFillGradient(ctx,baseline,Math.max(top,peak)):continuousTimeGradient(ctx,samples,todayX,.38);ctx.fill();
   }
 
   function drawTodayLine(ctx,samples,x,y){
@@ -691,7 +700,7 @@
       [[0,'12a'],[360,'6a'],[720,'12p'],[1080,'6p'],[1440,'12a']].forEach(function(pair){ctx.fillText(pair[1],x(pair[0]),base+17);});
       if(animation&&animation.scoreElement){
         var animatedScore=Math.round(animation.fromScore+(animation.toScore-animation.fromScore)*progress);
-        animation.scoreElement.textContent=String(animatedScore);
+        setTimelineScore(animation.scoreElement,animatedScore);
       }
     }
 
@@ -714,6 +723,11 @@
 
   function dailyGoalMet(value){
     return Math.round(value)>=dailyGoalPoints;
+  }
+
+  function setTimelineScore(element,value){
+    element.textContent=value===null?'—':String(value);
+    element.classList.toggle('is-goal-met',value!==null&&dailyGoalMet(value));
   }
 
   function dailyBarBackground(value){
@@ -1046,7 +1060,7 @@
     card.querySelector('.day-summary-date').textContent=formatDate(date);
     button.hidden=!available;
     button.dataset.scoreDate=date;
-    button.querySelector('.timeline-score-value').textContent=available?String(record.displayDailyFatUse):'—';
+    setTimelineScore(button.querySelector('.timeline-score-value'),available?record.displayDailyFatUse:null);
     var empty=card.querySelector('.empty-copy');
     empty.textContent=noMeasurementCopy(date);
     renderDayTagLine(card.querySelector('.day-tag-line'),date);
