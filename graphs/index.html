@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261209-4">
+  <link rel="stylesheet" href="app.css?v=20261209-5">
 </head>
 <body>
   <div class="app-shell" data-chart-palette="zones">
@@ -21,7 +21,7 @@
         <input class="sr-only" type="checkbox" role="switch" id="chart-palette" aria-label="Orange charts">
         <span class="chart-palette-track" aria-hidden="true"></span>
       </label>
-      <button class="utility-button" id="utility-button" type="button" aria-label="Share or export" aria-haspopup="dialog">•••</button>
+      <button class="utility-button" id="utility-button" type="button" aria-label="Results options" aria-haspopup="dialog">•••</button>
     </header>
 
     <main class="app-main" id="app-main" aria-live="polite">
@@ -206,11 +206,12 @@
     <form method="dialog">
       <button class="sheet-close" value="cancel" aria-label="Close">×</button>
       <p class="eyebrow">Your data</p>
-      <h2 id="utility-title">Share or export</h2>
+      <h2 id="utility-title">Results options</h2>
       <p class="sheet-copy" id="utility-copy">Share a frozen copy or download your FOX2 data.</p>
       <button class="sheet-action" id="share-results" value="share" type="button">Share results</button>
       <button class="sheet-action" id="export-measurements" value="measurements" type="button">Export measurements CSV</button>
       <button class="sheet-action" id="export-daily" value="daily" type="button">Export Daily Fat Use CSV</button>
+      <a class="sheet-action" id="about-fox2" href="/" referrerpolicy="no-referrer">About FOX2</a>
       <p class="utility-status" id="utility-status" role="status"></p>
     </form>
   </dialog>
@@ -228,6 +229,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261209-4"></script>
+  <script src="app.js?v=20261209-5"></script>
 </body>
 </html>
