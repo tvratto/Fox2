@@ -51,7 +51,6 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .ways-to-use p { max-width:48ch; }
 .screen-card { display:grid; grid-template-columns:minmax(110px,1fr) minmax(0,.86fr); gap:clamp(14px,2vw,24px); align-items:center; padding:20px; border:1px solid var(--border); border-radius:14px; background:var(--panel); }
 .screen-card h3 { font-size:clamp(23px,3vw,32px); }
-.examples { margin-top:12px; color:var(--muted); font-size:13px; }
 .sync { border-top:1px solid var(--border); padding:42px 0 52px; }
 .sync p { max-width:59ch; }
 .site-footer { border-top:1px solid var(--border); border-bottom:0; }
