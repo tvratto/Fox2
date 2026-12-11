@@ -177,12 +177,13 @@
 
   function tierClass(record){ return record&&record.tierKey?'tier-'+record.tierKey:''; }
   var zoneStroke=['#22D3EE','#4ADE80','#A855F7','#FF8C00'];
-  // Use the same orange gradient for graph areas and goal-met bars.
   var orangeFillBottom='#ffb367';
   var orangeFillTop='#762907';
   var graphLineColor='#ffb600';
-  var belowGoalBarColor='#808080';
-  var dailyGoalPoints=100;
+  var brightScoreOrange='#FFB400';
+  var darkScoreOrange='#BD4900';
+  var amberScoreText='#EF7900';
+  var scoreColorThreshold=100;
   var chartPalette='zones';
   var chartPaletteKey='fox2-chart-palette';
   var zoneRgb=[[34,211,238],[74,222,128],[168,85,247],[255,140,0]];
@@ -721,25 +722,17 @@
     return dailyByDate[date]||payloadDays.find(function(day){return day.localDate===date;})||null;
   }
 
-  function dailyGoalMet(value){
-    return Math.round(value)>=dailyGoalPoints;
+  function dailyScoreColor(value){
+    return Math.round(value)>=scoreColorThreshold?amberScoreText:brightScoreOrange;
   }
 
   function setTimelineScore(element,value){
     element.textContent=value===null?'—':String(value);
-    element.classList.toggle('is-goal-met',value!==null&&dailyGoalMet(value));
+    element.style.color=value===null?'':dailyScoreColor(value);
   }
 
   function dailyBarBackground(value){
-    return dailyGoalMet(value)?'linear-gradient(to top,'+orangeFillBottom+','+orangeFillTop+')':belowGoalBarColor;
-  }
-
-  function dailyFatUseColor(value){
-    value=Math.round(Number(value)||0);
-    if(value<=60) return '#22D3EE';
-    if(value<=120) return '#4ADE80';
-    if(value<=180) return '#A855F7';
-    return '#FF8C00';
+    return Math.round(value)>=scoreColorThreshold?darkScoreOrange:brightScoreOrange;
   }
 
   function noMeasurementCopy(date){
@@ -1258,17 +1251,10 @@
       var bar='',value=date<=localToday?'—':'';
       if(score!==null){
         var height=Math.max(2,score/ceiling*100);
-        var color=chartPalette==='orange'?dailyBarBackground(score):dailyFatUseColor(score);
-        if(chartPalette==='zones'&&!partial&&day.record.readings&&day.record.readings.length){
-          var stops=scoreRingColorStops(buildTodayCurve(date,0,1440),1).map(function(stop){
-            return 'rgb('+stop.rgb.join(',')+') '+(stop.position*100).toFixed(2)+'%';
-          });
-          color='linear-gradient(to top,'+stops.join(',')+')';
-        }
-        bar='<i class="tracking-week-bar'+(partial?' is-partial':'')+'" style="height:'+height+'%;--bar-color:'+color+'"></i>';
+        bar='<i class="tracking-week-bar'+(partial?' is-partial':'')+'" style="height:'+height+'%;--bar-color:'+dailyBarBackground(score)+'"></i>';
         value=String(score);
       }
-      return '<li class="tracking-week-day'+(today?' is-today':'')+'"><span class="sr-only">'+escapeHtml(label)+'</span><div class="tracking-week-slot" aria-hidden="true">'+bar+'<span class="tracking-week-value">'+value+'</span></div><span aria-hidden="true">'+escapeHtml(dayLabel)+'</span></li>';
+      return '<li class="tracking-week-day'+(today?' is-today':'')+'"><span class="sr-only">'+escapeHtml(label)+'</span><div class="tracking-week-slot" aria-hidden="true">'+bar+'<span class="tracking-week-value"'+(score===null?'':' style="color:'+dailyScoreColor(score)+'"')+'>'+value+'</span></div><span aria-hidden="true">'+escapeHtml(dayLabel)+'</span></li>';
     }).join('');
     return '<ul class="tracking-week-bars" aria-label="Daily Fat Use, Monday through Sunday">'+columns+'</ul>'+(populated?'':'<p class="tracking-week-empty">No measurements this week.</p>');
   }
@@ -1356,7 +1342,7 @@
   function barHtml(record,isToday){
     if(!record||record.displayDailyFatUse===null) return '<i class="tracking-bar is-missing"></i>';
     var height=Math.max(3,Math.min(100,record.dailyFatUse/240*100));
-    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+(chartPalette==='orange'?dailyBarBackground(record.displayDailyFatUse):dailyFatUseColor(record.dailyFatUse))+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
+    return '<i class="tracking-bar '+(isToday?'is-today':'')+'" style="height:'+height+'%;background:'+dailyBarBackground(record.displayDailyFatUse)+'" title="'+escapeHtml(record.localDate+': '+record.displayDailyFatUse)+'"></i>';
   }
 
   function renderActiveTracking(active){
@@ -1475,13 +1461,7 @@
           var barDate=addDays(start,barDay),barRecord=dailyByDate[barDate]||null,barScore=barRecord&&barRecord.displayDailyFatUse!==null?Number(barRecord.displayDailyFatUse):null;
           if(barScore===null||!Number.isFinite(barScore)) continue;
           var barHeight=Math.max(3,Math.min(GRAPH_H,barScore/scoreCeiling*GRAPH_H)),barWidth=Math.min(28,bandWidth*.52),barX=gLeft+(barDay+.5)*bandWidth-barWidth/2,barY=gBottom-barHeight;
-          if(chartPalette==='orange'){
-            ctx.fillStyle=dailyGoalMet(barScore)?orangeFillGradient(ctx,gBottom,barY):belowGoalBarColor;
-          }else{
-            var barCurve=buildTodayCurve(barDate,0,1440),barStops=scoreRingColorStops(barCurve,1),barGradient=ctx.createLinearGradient(0,gBottom,0,barY);
-            barStops.forEach(function(stop){barGradient.addColorStop(Math.max(0,Math.min(1,stop.position)),'rgb('+stop.rgb.join(',')+')');});
-            ctx.fillStyle=barGradient;
-          }
+          ctx.fillStyle=dailyBarBackground(barScore);
           ctx.shadowColor='rgba(255,255,255,.12)';ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(barX,barY,barWidth,barHeight,[5,5,1,1]);ctx.fill();ctx.shadowBlur=0;
         }
       }else{
@@ -1500,14 +1480,30 @@
         drawHistoryCurve(ctx,knots.map(function(knot){return {x:xMinute(knot.minute),y:yValue(knot.value)};}),gBottom,1.5,0,gTop,ceiling);
       });
       ctx.restore();
-      points.forEach(function(point,index){var xx=xMinute(absoluteMinute(point)),yy=yValue(point.value),color=tierColor(point.value),marker=measurementMarkerStyle(point.value,true);ctx.beginPath();ctx.arc(xx,yy,marker.radius,0,Math.PI*2);ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=marker.glow;ctx.fill();ctx.shadowBlur=0;if(index%2===1||index===points.length-1){ctx.fillStyle='#fff';ctx.font='bold '+marker.fontSize+'px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(Math.round(point.value),xx,yy-marker.radius-2);}});
+      points.forEach(function(point,index){
+        var x=xMinute(absoluteMinute(point)),y=yValue(point.value);
+        var color=tierColor(point.value),marker=measurementMarkerStyle(point.value,true);
+        ctx.beginPath();
+        ctx.arc(x,y,marker.radius,0,Math.PI*2);
+        ctx.fillStyle=color;
+        ctx.shadowColor=color;
+        ctx.shadowBlur=marker.glow;
+        ctx.fill();
+        ctx.shadowBlur=0;
+        if(index%2===1||index===points.length-1){
+          ctx.font='bold '+marker.fontSize+'px -apple-system,BlinkMacSystemFont,sans-serif';
+          ctx.textAlign='center';
+          ctx.textBaseline='bottom';
+          ctx.fillText(Math.round(point.value),x,y-marker.radius-2);
+        }
+      });
       }
       for(var labelIndex=0;labelIndex<7;labelIndex++){
         var center=gLeft+(labelIndex+.5)*bandWidth,date=addDays(start,labelIndex),record=dailyByDate[date]||null,average=record&&record.displayDailyFatUse!==null?String(record.displayDailyFatUse):'—';
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='12px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(dayLetters[labelIndex],center,gBottom+3);
         ctx.fillStyle='#666';
         if(record&&record.displayDailyFatUse!==null){
-          ctx.fillStyle=chartPalette==='orange'?(dailyGoalMet(record.displayDailyFatUse)?graphLineColor:'#fff'):dailyFatUseColor(record.dailyFatUse);
+          ctx.fillStyle=dailyScoreColor(record.displayDailyFatUse);
         }ctx.font='19px -apple-system,BlinkMacSystemFont,sans-serif';ctx.textBaseline='middle';ctx.fillText(average,center,gBottom+30);
       }
       rowTop+=GRAPH_H+LABEL_H+AVG_H+ROW_GAP;

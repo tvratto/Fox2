@@ -102,9 +102,9 @@ assert.ok(app.includes("dx<-threshold||(fast&&velocity<0))&&historyMode==='measu
   'a left swipe should open Daily Fat Use bars and a right swipe should return to measurements');
 assert.ok(app.includes('history-mode-track')&&app.includes('history-mode-panel')&&css.includes('.history-mode-track.is-dragging{transition:none}'),
   'both History views should remain mounted side by side for a real snapping transition');
-assert.ok(app.includes('dailyGoalMet(barScore)?orangeFillGradient(ctx,gBottom,barY):belowGoalBarColor'),
+assert.ok(app.includes('ctx.fillStyle=dailyBarBackground(barScore)'),
   'History bars should use the shared daily score palette');
-assert.ok(app.includes('?dailyBarBackground(score):dailyFatUseColor(score)')&&app.includes('dailyBarBackground(record.displayDailyFatUse)'),
+assert.ok(app.includes('dailyBarBackground(score)')&&app.includes('dailyBarBackground(record.displayDailyFatUse)'),
   'both Tracking charts should use the same daily score palette');
 
 const savedPalette=new Map();
@@ -163,18 +163,20 @@ assert.deepEqual(drawCurves(session,orangeCurveGradients),[orangeStops,'#ffb600'
 assert.deepEqual(orangeCurveGradients,[[0,10,0,1],[0,10,0,1]],
   'short curves should still use the full gradient between the baseline and plotted peak');
 
-let goalColor;
-const scoreText={classList:{toggle(name,active){assert.equal(name,'is-goal-met');goalColor=active;}}};
+const scoreText={style:{}};
 session.setTimelineScore(scoreText,99);
 assert.equal(scoreText.textContent,'99');
-assert.equal(goalColor,false);
+assert.equal(scoreText.style.color,'#FFB400');
 session.setTimelineScore(scoreText,100);
 assert.equal(scoreText.textContent,'100');
-assert.equal(goalColor,true);
+assert.equal(scoreText.style.color,'#EF7900');
+session.setTimelineScore(scoreText,null);
+assert.equal(scoreText.textContent,'—');
+assert.equal(scoreText.style.color,'');
 assert.ok(/class="timeline-score-value"[^>]*>[^<]*<\/strong>\s*<span>points<\/span>/.test(html),
   'Today should place points after the number');
-[0,99,99.49].forEach(score=>assert.equal(session.dailyBarBackground(score),'#808080'));
-[99.5,100,101,181].forEach(score=>assert.equal(session.dailyBarBackground(score),'linear-gradient(to top,#ffb367,#762907)'));
+[0,99].forEach(score=>assert.equal(session.dailyBarBackground(score),'#FFB400'));
+[100,101,181].forEach(score=>assert.equal(session.dailyBarBackground(score),'#BD4900'));
 const reloaded=chartSession();
 assert.equal(reloaded.toggle.checked,true);
 assert.deepEqual(drawCurves(reloaded),drawCurves(session));
