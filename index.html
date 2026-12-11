@@ -6,10 +6,9 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="FOX2 measures acetone in your breath and shows your Zone and points. See your day and compare points over time.">
   <title>FOX2 — Zone and points</title>
-  <link rel="stylesheet" href="/home/site.css?v=23">
+  <link rel="stylesheet" href="/home/site.css?v=25">
   <script src="/home/molecule.js" defer></script>
   <script src="/home/measurement-demo.js?v=20" defer></script>
-  <script src="/home/morning-recap.js?v=8" defer></script>
   <script src="/home/return-to-results.js" defer></script>
 </head>
 <body>
@@ -61,25 +60,15 @@
       </div>
     </section>
 
-    <section class="points" id="points-title" aria-labelledby="recap-title">
-      <div class="measurement-details">
-        <div class="startup-example">
-          <div class="startup-layout">
-            <div class="startup-copy">
-              <h2 id="recap-title">First measurement / morning recap</h2>
-              <p>If you took a reading yesterday, FOX2 finishes yesterday’s graph the first time you turn it on today. It extends the graph from your last reading to midnight and finalizes your daily total. The five-day chart shows how yesterday’s final total compares with the previous days.</p>
-            </div>
-            <div class="startup-visual recap-demo">
-              <canvas class="startup-screen" width="128" height="128" role="img" aria-label="FOX2 morning recap display"></canvas>
-            </div>
-          </div>
-        </div>
-        <div class="measurement-guide">
-          <h2>How to Use FOX2</h2>
-          <p>Try measuring two or more times a day. Morning, afternoon, and evening are good times to check how your fat use changes throughout the day.</p>
-          <p>Measure each day to see how your use of fat for energy changes as you try different habits around meals, activity, or rest.</p>
-        </div>
-      </div>
+    <section class="points measurement-details" aria-labelledby="see-where-you-are-title">
+      <h2 id="see-where-you-are-title">See where you are</h2>
+      <p>When you start up FOX2, you’ll see where you left off. If you’ve already measured today, you’ll see today’s graph and your total so far. The first time you turn it on each day, you’ll see yesterday’s final total as a recap.</p>
+    </section>
+
+    <section class="points measurement-details" id="points-title" aria-labelledby="how-to-use-title">
+      <h2 id="how-to-use-title">How to Use FOX2</h2>
+      <p>Try measuring two or more times a day. Morning, afternoon, and evening are good times to check how your fat use changes throughout the day.</p>
+      <p>Measure each day to see how your use of fat for energy changes as you try different habits around meals, activity, or rest.</p>
     </section>
 
     <section class="sync" id="sync" aria-labelledby="sync-title">

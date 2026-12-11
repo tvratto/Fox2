@@ -96,27 +96,8 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .points { border-top:1px solid var(--border); padding:45px 0; }
 .sync h2 { font-size:clamp(32px,4.5vw,52px); }
 .measurement-details p, .sync p { margin-top:12px; color:var(--muted); }
-.measurement-details { display:grid; gap:28px; }
 .measurement-details h2 { font-size:clamp(26px,4vw,42px); }
 .measurement-details p { max-width:52ch; }
-.startup-example { container-type:inline-size; }
-.startup-visual { width:min(100%,248px); margin:18px auto 0; text-align:center; }
-.startup-screen {
-  display:block;
-  width:100%;
-  height:auto;
-  aspect-ratio:1;
-  border:1px solid var(--border);
-  border-radius:7.5%;
-  clip-path:inset(0 round 7.5%);
-  background:#000;
-  image-rendering:pixelated;
-}
-@container (min-width:380px) {
-  .startup-layout { display:grid; grid-template-columns:minmax(0,248px) minmax(0,1fr); gap:18px; align-items:center; }
-  .startup-copy { grid-column:2; grid-row:1; }
-  .startup-visual { grid-column:1; grid-row:1; margin-top:0; }
-}
 .sync { border-top:1px solid var(--border); padding:42px 0 52px; }
 .sync p { max-width:59ch; }
 .site-footer { border-top:1px solid var(--border); border-bottom:0; }
