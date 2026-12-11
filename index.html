@@ -6,8 +6,10 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="FOX2 measures acetone in your breath and shows your Zone and points. See your day and compare points over time.">
   <title>FOX2 — Zone and points</title>
-  <link rel="stylesheet" href="/home/site.css">
+  <link rel="stylesheet" href="/home/site.css?v=23">
   <script src="/home/molecule.js" defer></script>
+  <script src="/home/measurement-demo.js?v=20" defer></script>
+  <script src="/home/morning-recap.js?v=8" defer></script>
   <script src="/home/return-to-results.js" defer></script>
 </head>
 <body>
@@ -16,7 +18,6 @@
     <nav class="page-width nav" aria-label="Primary">
       <a class="brand" href="/" aria-label="FOX2 home">FOX<span>2</span></a>
       <div class="nav-links">
-        <a href="/guide/">How to measure</a>
         <a href="#sync">How to sync</a>
         <a class="nav-return" id="return-to-results" referrerpolicy="no-referrer" hidden>Back to results</a>
       </div>
@@ -28,60 +29,53 @@
       <div class="hero-copy">
         <h1 id="hero-title">See how your fat use changes.</h1>
         <p>FOX2 helps you explore how your body uses fat for energy in everyday life. See how your readings change around meals, activity, and rest.</p>
-        <div class="actions">
-          <a class="button primary" href="/guide/">How to measure</a>
-        </div>
       </div>
       <div class="hero-product">
-        <img class="device" src="/guide/fox2-measure-device.webp" width="540" height="874"
-          alt="FOX2 with a translucent orange mouthpiece and Measure highlighted in the device menu.">
-        <figure class="acetone">
-          <canvas class="molecule" width="320" height="270" role="img"
-            aria-label="Three-dimensional ball-and-stick model of acetone"></canvas>
-          <figcaption>
-            <h2>Acetone in your breath</h2>
-            <p>FOX2 measures acetone in your breath. Higher levels signal that your body is using more fat for energy.</p>
-          </figcaption>
-        </figure>
+        <div class="device-demo">
+          <div class="device-demo-photo">
+            <img class="device" src="/guide/fox2-measure-device.webp" width="540" height="874"
+              alt="FOX2 with a translucent orange mouthpiece and a black front panel.">
+            <canvas class="device-demo-screen" width="128" height="128" aria-hidden="true" hidden></canvas>
+          </div>
+          <button class="button primary device-demo-control" id="demo-start" type="button" disabled>See how it works</button>
+          <div class="device-demo-controls" role="group" aria-label="Measurement walkthrough" hidden>
+            <button class="button device-demo-control" id="demo-reset" type="button">Start over</button>
+            <button class="button device-demo-control" id="demo-back" type="button"><span aria-hidden="true">‹</span> Back</button>
+            <button class="button primary device-demo-control" id="demo-next" type="button"><span class="demo-next-label">Next</span><span aria-hidden="true">›</span></button>
+          </div>
+        </div>
+        <div class="device-demo-description">
+          <figure class="acetone">
+            <canvas class="molecule" width="320" height="270" role="img"
+              aria-label="Three-dimensional ball-and-stick model of acetone"></canvas>
+            <figcaption>
+              <h2>Acetone in your breath</h2>
+              <p>FOX2 measures acetone in your breath. Higher levels signal that your body is using more fat for energy.</p>
+            </figcaption>
+          </figure>
+          <div class="device-demo-caption" role="status" aria-atomic="true">
+            <h2></h2>
+            <p></p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="points" aria-labelledby="points-title">
-      <header class="section-heading">
-        <h2 id="points-title">What’s your body up to?</h2>
-        <p>Each breath reading shows you a glimpse of how your body is using fat for energy right now. A few readings each day can show how that is changing from morning to evening. Over several days, you can compare how lifestyle choices change your daily measurements.</p>
-        <p>On FOX2, <strong>Measure</strong> starts the countdown, and the device lets you know when it’s time to blow. <a href="/guide/">How to take a reading</a></p>
-        <p>Each time you measure, FOX2 shows you three views.</p>
-      </header>
-      <div class="screen-pair">
-        <figure class="screen-card">
-          <img class="screen" src="/home/fox2-screen-now.png" width="128" height="128"
-            alt="Example NOW screen showing Zone 7 inside the segmented arc.">
-          <figcaption>
-            <h3>Your Zone</h3>
-            <p>See how your body is using fat for energy right now. Zones typically run from 1 to 10. Getting to <strong>Zone 5</strong> typically indicates higher-than-average use of fat for energy.</p>
-          </figcaption>
-        </figure>
-        <figure class="screen-card">
-          <img class="screen" src="/home/fox2-screen-today.png" width="128" height="128"
-            alt="Example TODAY screen with an orange curve, colored Zone markers, and 128 points.">
-          <figcaption>
-            <h3>Your Daily Graph</h3>
-            <p>See how your body’s use of fat for energy is changing throughout the day. Your readings build your daily points total, a summary of your total increased fat use for the day.</p>
-          </figcaption>
-        </figure>
-      </div>
-      <div class="points-history">
-        <figure class="screen-card">
-          <img class="screen" src="/home/fox2-screen-five-day.png" width="128" height="128"
-            alt="Example 5 DAY screen with gray and orange bars, a dotted 100-point line, and 128 points on the most recent day.">
-          <figcaption>
-            <h3>5 Day</h3>
-            <p>Compare your points across five days to see which days were higher and lower. A score of <strong>100 points</strong> typically indicates higher-than-average use of fat for energy that day.</p>
-          </figcaption>
-        </figure>
-        <div class="ways-to-use">
-          <h3>How to Use FOX2</h3>
+    <section class="points" id="points-title" aria-labelledby="recap-title">
+      <div class="measurement-details">
+        <div class="startup-example">
+          <div class="startup-layout">
+            <div class="startup-copy">
+              <h2 id="recap-title">First measurement / morning recap</h2>
+              <p>If you took a reading yesterday, FOX2 finishes yesterday’s graph the first time you turn it on today. It extends the graph from your last reading to midnight and finalizes your daily total. The five-day chart shows how yesterday’s final total compares with the previous days.</p>
+            </div>
+            <div class="startup-visual recap-demo">
+              <canvas class="startup-screen" width="128" height="128" role="img" aria-label="FOX2 morning recap display"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="measurement-guide">
+          <h2>How to Use FOX2</h2>
           <p>Try measuring two or more times a day. Morning, afternoon, and evening are good times to check how your fat use changes throughout the day.</p>
           <p>Measure each day to see how your use of fat for energy changes as you try different habits around meals, activity, or rest.</p>
         </div>
@@ -99,7 +93,6 @@
   <footer class="site-footer">
     <div class="page-width footer-inner">
       <a class="brand" href="/" aria-label="FOX2 home">FOX<span>2</span></a>
-      <div class="nav-links"><a href="/guide/">How to measure</a></div>
     </div>
   </footer>
 </body>
