@@ -11,6 +11,7 @@
   const caption = description.querySelector(".device-demo-caption");
   const heading = caption.querySelector("h2");
   const details = caption.querySelector("p");
+  const summary = caption.querySelector(".device-demo-summary");
   const context = display.getContext("2d");
   if (!context) return;
 
@@ -39,12 +40,13 @@
     {
       frame: 65, count: 19, interval: 85, finalHold: 1300, slide: true, flash: 86,
       heading: "Today — Your Daily Graph",
-      details: "Your readings build your daily total. Daily totals greater than 100 are a good target for consistent metabolic change.",
+      details: "See when your readings rise and fall throughout the day. If you notice a change, think back to when you ate or exercised. A higher morning reading might prompt you to look back at the evening before. A higher evening reading might prompt you to look back at breakfast or an afternoon workout. Over several days, you can see which patterns repeat.",
+      summary: "Your readings build your daily total.",
     },
     {
       frame: 87, count: 9, interval: 95, finalHold: 300, flash: 96, once: true,
       heading: "5 Day — Your daily totals",
-      details: "See which days were higher or lower over the past five days.",
+      details: "Compare your daily totals over the past five days to see which days were higher or lower. Daily totals greater than 100 are a good target for consistent metabolic change.",
     },
   ];
 
@@ -136,6 +138,8 @@
     description.classList.toggle("is-active", inWalkthrough);
     heading.textContent = stage.heading || "";
     details.textContent = stage.details || "";
+    summary.textContent = stage.summary || "";
+    summary.hidden = !stage.summary;
 
     if (stage.slide && index > previousIndex && !reducedMotion.matches) {
       slideToToday(previous, stage);
