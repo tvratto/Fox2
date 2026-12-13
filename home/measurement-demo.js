@@ -40,7 +40,7 @@
     {
       frame: 65, count: 19, interval: 85, finalHold: 1300, slide: true, flash: 86,
       heading: "Today — Your Daily Graph",
-      details: "See when your readings rise and fall throughout the day. If you notice a change, think back to when you ate or exercised. A higher morning reading might prompt you to look back at the evening before. A higher evening reading might prompt you to look back at breakfast or an afternoon workout. Over several days, you can see which patterns repeat.",
+      details: "See when your readings rise and fall throughout the day. A higher morning reading might prompt you to look back at the evening before. A higher evening reading might prompt you to look back at breakfast or an afternoon workout. Over several days, you can see which patterns repeat.",
       summary: "Your readings build your daily total.",
     },
     {
