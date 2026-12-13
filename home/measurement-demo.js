@@ -41,7 +41,7 @@
       frame: 65, count: 19, interval: 85, finalHold: 1300, slide: true, flash: 86,
       heading: "Today — Your Daily Graph",
       details: "See when your readings rise and fall throughout the day. A higher morning reading might prompt you to look back at the evening before. A higher evening reading might prompt you to look back at breakfast or an afternoon workout. Over several days, you can see which patterns repeat.",
-      summary: "Your readings build your daily total.",
+      summary: "Your readings build your daily total, a single number that represents your fat use over the entire day.",
     },
     {
       frame: 87, count: 9, interval: 95, finalHold: 300, flash: 96, once: true,
