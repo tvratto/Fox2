@@ -155,7 +155,7 @@
     showStage(stages[0]);
     start.disabled = false;
   };
-  sheet.src = "/home/measurement-demo.png?v=17";
+  sheet.src = "/home/measurement-demo.png?v=18";
 
   reducedMotion.addEventListener("change", () => {
     if (start.disabled) return;
