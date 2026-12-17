@@ -29,7 +29,7 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .nav-return:focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
 .embedded-about { --background:#050505; overflow-y:hidden; }
 .embedded-about .page-width { width:100%; }
-.embedded-about .brand, .embedded-about .nav-return, .embedded-about .site-footer { display:none; }
+.embedded-about .site-header .brand, .embedded-about .nav-return { display:none; }
 .embedded-about .nav { justify-content:flex-end; min-height:42px; }
 .embedded-about .hero { padding-top:26px; }
 .hero { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); gap:clamp(32px,6vw,76px); align-items:center; padding:64px 0; }
@@ -114,7 +114,10 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .sync p { max-width:59ch; }
 .sync-image { display:block; width:100%; height:auto; border-radius:16px; }
 .site-footer { border-top:1px solid var(--border); border-bottom:0; }
-.footer-inner { min-height:76px; }
+.footer-inner { min-height:76px; padding-block:14px; }
+.footer-help { color:var(--muted); font-size:14px; text-align:right; }
+.footer-help a { color:var(--text); text-underline-offset:3px; }
+.footer-help a:hover { color:var(--orange); }
 @media (max-width:760px) {
   .sync { grid-template-columns:1fr; }
   .sync-image { max-width:560px; }

@@ -7,7 +7,7 @@
   <meta name="description" content="FOX2 measures acetone in your breath and shows your Zone and points. See your day and compare points over time.">
   <title>FOX2 — Zone and points</title>
   <script>if (new URLSearchParams(location.search).get("view") === "about" && window.self !== window.top) document.documentElement.classList.add("embedded-about");</script>
-  <link rel="stylesheet" href="/home/site.css?v=28">
+  <link rel="stylesheet" href="/home/site.css?v=29">
   <script src="/home/molecule.js" defer></script>
   <script src="/home/measurement-demo.js?v=24" defer></script>
   <script src="/home/return-to-results.js" defer></script>
@@ -80,10 +80,9 @@
 
     <section class="sync" id="sync" aria-labelledby="sync-title">
       <div>
-        <h2 id="sync-title">Take your results with you</h2>
-        <p>Hold the top edge of your phone just below the square filter cover on the back of Fox 2. Tilt the phone about 45°, as shown, and hold it there until a link appears.</p>
-        <p>Open the link and find your new reading under <strong>Today</strong>. You can sync whether Fox 2 is on or off.</p>
-        <p>Use <strong>History</strong> to review past readings or <strong>Tracking</strong> to follow changes over time.</p>
+        <h2 id="sync-title">Tap to sync</h2>
+        <p>Open the Fox 2 web app to see all your synced readings in one place. Check your latest reading under <strong>Today</strong>, revisit past readings in <strong>History</strong>, or follow changes over time in <strong>Tracking</strong>.</p>
+        <p>To sync, hold the top edge of your phone just below the square filter cover on the back of Fox 2. Tilt it about 45°, as shown, and hold it there until a link appears. Open the link to see your results. You can sync whether Fox 2 is on or off.</p>
       </div>
       <img class="sync-image" src="/home/tap-to-sync.webp" width="1080" height="720" loading="lazy" alt="A phone tilted about 45 degrees, with its top edge held just below the square filter cover on the back of Fox 2.">
     </section>
@@ -91,7 +90,8 @@
 
   <footer class="site-footer">
     <div class="page-width footer-inner">
-      <a class="brand" href="/" aria-label="FOX2 home">FOX<span>2</span></a>
+      <span class="brand">FOX<span>2</span></span>
+      <p class="footer-help">Need help? <a href="mailto:tim@fox2.info?subject=FOX2%20Question">Contact Fox 2</a></p>
     </div>
   </footer>
 </body>
