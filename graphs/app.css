@@ -22,7 +22,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .app-shell{width:min(100%,560px);min-height:100vh;margin:0 auto}
-.app-header{position:sticky;z-index:20;top:0;display:grid;grid-template-columns:minmax(0,max-content) auto minmax(36px,1fr);align-items:center;gap:10px;padding:10px 16px 10px 20px;background:#000}
+.app-header{position:sticky;z-index:20;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto 36px;align-items:center;gap:10px;padding:10px 16px 10px 20px;background:#000}
 .brand{display:none}
 .tabs{display:flex;align-items:baseline;gap:clamp(8px,3vw,16px);overflow:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .chart-palette{position:relative;display:grid;place-items:center;width:48px;min-height:44px;cursor:pointer}
@@ -37,6 +37,9 @@ button{cursor:pointer}
 .tab.is-active{color:#fff;font-size:clamp(18px,5.5vw,24px);font-weight:700}
 .utility-button{justify-self:end;width:36px;height:36px;padding:0;border:1px solid #303030;border-radius:50%;background:#111;color:#bbb;font-size:14px;font-weight:900;letter-spacing:-.08em}
 .app-main{padding:28px 16px 70px}
+#about-frame{display:block;width:100%;height:calc(100svh - 64px);border:0;background:#090908}
+.app-main:has(#panel-about.is-active){padding:0}
+@media(max-width:600px){#about-frame{height:calc(100svh - 58px)}}
 .shared-banner{margin:0 0 18px;padding:9px 12px;border:1px solid rgba(255,140,0,.3);border-radius:12px;background:rgba(255,140,0,.08);color:#d9a159;font-size:11px;font-weight:850;letter-spacing:.08em;text-align:center;text-transform:uppercase}
 .panel{animation:panel-in .22s ease both}
 @keyframes panel-in{from{opacity:0;transform:translateY(5px)}}
@@ -140,4 +143,13 @@ h1,h2,p{margin-top:0}h1{margin-bottom:0;font-size:clamp(34px,8vw,52px);line-heig
   .tabs{gap:7px}
   .tab{font-size:13px}
   .tab.is-active{font-size:16px}
+}
+@media(max-width:360px){
+  .app-header{padding-inline:8px;column-gap:5px}
+  .tabs{gap:4px}
+  .tab{font-size:12px}
+  .tab.is-active{font-size:14px}
+  .chart-palette{width:38px}
+  .chart-palette-track{width:36px}
+  .chart-palette input:checked+.chart-palette-track::before{transform:translateX(12px)}
 }

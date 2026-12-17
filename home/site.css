@@ -27,6 +27,9 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .nav-return { border:1px solid var(--border); padding:5px 8px; border-radius:8px; color:inherit; background:transparent; font:inherit; cursor:pointer; }
 .nav-return:hover { color:var(--orange); }
 .nav-return:focus-visible { outline:2px solid var(--orange); outline-offset:3px; }
+.embedded-about .brand, .embedded-about .nav-return, .embedded-about .site-footer { display:none; }
+.embedded-about .nav { justify-content:flex-end; min-height:42px; }
+.embedded-about .hero { padding-top:26px; }
 .hero { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); gap:clamp(32px,6vw,76px); align-items:center; padding:64px 0; }
 .hero h1 { max-width:9ch; font-size:clamp(48px,6.8vw,86px); font-weight:760; }
 .hero-copy p { color:var(--muted); max-width:34ch; margin-top:22px; font-size:clamp(17px,2vw,20px); }

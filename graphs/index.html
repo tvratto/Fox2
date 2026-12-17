@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050505">
   <title>FOX2</title>
-  <link rel="stylesheet" href="app.css?v=20261211-1">
+  <link rel="stylesheet" href="app.css?v=20261217-1">
 </head>
 <body>
   <div class="app-shell" data-chart-palette="zones">
@@ -16,6 +16,7 @@
         <button class="tab" id="tab-tracking" role="tab" aria-selected="false" aria-controls="panel-tracking" data-view="tracking" tabindex="-1">Tracking</button>
         <button class="tab" id="tab-history" role="tab" aria-selected="false" aria-controls="panel-history" data-view="history" tabindex="-1">History</button>
         <button class="tab" id="tab-log" role="tab" aria-selected="false" aria-controls="panel-log" data-view="log" tabindex="-1">Log</button>
+        <button class="tab" id="tab-about" role="tab" aria-selected="false" aria-controls="panel-about" data-view="about" tabindex="-1">About</button>
       </nav>
       <label class="chart-palette" title="Use orange charts">
         <input class="sr-only" type="checkbox" role="switch" id="chart-palette" aria-label="Orange charts">
@@ -85,6 +86,9 @@
           <h1>Log</h1>
         </header>
         <div id="log-content"></div>
+      </section>
+      <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" aria-hidden="true" inert hidden>
+        <iframe id="about-frame" title="About Fox 2" data-src="/?view=about" referrerpolicy="no-referrer"></iframe>
       </section>
     </main>
   </div>
@@ -211,7 +215,6 @@
       <button class="sheet-action" id="share-results" value="share" type="button">Share results</button>
       <button class="sheet-action" id="export-measurements" value="measurements" type="button">Export measurements CSV</button>
       <button class="sheet-action" id="export-daily" value="daily" type="button">Export Daily Fat Use CSV</button>
-      <a class="sheet-action" id="about-fox2" href="/" referrerpolicy="no-referrer">About FOX2</a>
       <p class="utility-status" id="utility-status" role="status"></p>
     </form>
   </dialog>
@@ -229,6 +232,6 @@
   <script src="payload-codec.js?v=20261112-03"></script>
   <script src="daily-record.js?v=20261113-01"></script>
   <script src="time-codec.js?v=20261110-01"></script>
-  <script src="app.js?v=20261211-2"></script>
+  <script src="app.js?v=20261217-1"></script>
 </body>
 </html>

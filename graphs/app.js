@@ -1537,6 +1537,10 @@
   function switchView(view){
     if(!document.querySelector('.tab[data-view="'+view+'"]')) return;
     setActiveView(view);
+    if(view==='about'){
+      const frame=document.getElementById('about-frame');
+      if(!frame.hasAttribute('src')) frame.src=frame.dataset.src;
+    }
   }
 
   function bindDayPager(){
@@ -2069,22 +2073,6 @@
     });
     document.getElementById('tracking-info-dialog').addEventListener('close',function(){var action=this.returnValue;if(action&&action!=='cancel') handleInfoAction(action);});
     document.getElementById('utility-button').addEventListener('click',function(){document.getElementById('utility-status').textContent='';document.getElementById('utility-dialog').showModal();});
-    const aboutFox2 = document.getElementById('about-fox2');
-    if (deviceId || shareToken) {
-      aboutFox2.addEventListener('click', event => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        try {
-          const visit = String(Date.now());
-          sessionStorage.setItem('fox2-about-visit', JSON.stringify({
-            visit, resultsUrl: window.location.href
-          }));
-          aboutFox2.href = '/?from-results=' + visit;
-          document.getElementById('utility-dialog').close();
-        } catch {
-          // The ordinary homepage link still works when session storage is unavailable.
-        }
-      });
-    }
     document.getElementById('share-results').addEventListener('click',shareResults);
     document.getElementById('export-measurements').addEventListener('click',exportMeasurements);
     document.getElementById('export-daily').addEventListener('click',exportDailyAverages);
