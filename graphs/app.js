@@ -1534,13 +1534,49 @@
     });
   }
 
+  let aboutScroll=0;
+  let resultsScroll=0;
+  let previousResultsView='today';
+
   function switchView(view){
-    if(!document.querySelector('.tab[data-view="'+view+'"]')) return;
+    const nextTab=document.getElementById('tab-'+view);
+    if(!nextTab) return;
+    const previousView=document.querySelector('.tab.is-active').dataset.view;
+    if(previousView===view) return;
+
+    if(view==='about'){
+      resultsScroll=Math.max(0,window.scrollY);
+      previousResultsView=previousView;
+    } else if(previousView==='about'){
+      aboutScroll=Math.max(0,window.scrollY);
+    }
+
     setActiveView(view);
     if(view==='about'){
       const frame=document.getElementById('about-frame');
       if(!frame.hasAttribute('src')) frame.src=frame.dataset.src;
+      window.scrollTo(0,aboutScroll);
+    } else if(previousView==='about'){
+      window.scrollTo(0,view===previousResultsView?resultsScroll:0);
     }
+  }
+
+  function bindAboutFrame(){
+    const frame=document.getElementById('about-frame');
+    let observer;
+    frame.addEventListener('load',function(){
+      if(observer) observer.disconnect();
+      const body=frame.contentDocument?.body;
+      if(!body) return;
+      function resize(){
+        // The parent document scrolls. Measure the content, not the frame viewport.
+        const height=Math.ceil(body.getBoundingClientRect().height);
+        if(height>0) frame.style.height=height+'px';
+      }
+      observer=new ResizeObserver(resize);
+      observer.observe(body);
+      resize();
+    });
   }
 
   function bindDayPager(){
@@ -2015,6 +2051,7 @@
 
   function bindUi(){
     bindChartPalette();
+    bindAboutFrame();
     var tabs=Array.from(document.querySelectorAll('.tab'));
     tabs.forEach(function(tab,index){
       tab.addEventListener('click',function(){

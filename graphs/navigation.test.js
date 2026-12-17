@@ -32,6 +32,7 @@ const source=fs.readFileSync(__dirname+'/index.html','utf8');
   assert.ok(source.includes('title="About Fox 2" data-src="/?view=about"'));
   assert.ok(!source.includes('id="about-fox2"'), 'About should only appear in the tab bar');
   assert.ok(app.includes("if(!frame.hasAttribute('src')) frame.src=frame.dataset.src;"));
+  assert.ok(app.includes('observer.observe(body)'), 'About should grow with its content and use page scrolling');
 })();
 
 console.log('navigation accessibility tests passed');
