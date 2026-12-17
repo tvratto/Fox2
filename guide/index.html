@@ -79,6 +79,14 @@
     .step:nth-child(3) .step-number { background:rgba(97,223,143,.12); color:var(--green); }
     .step h2 { margin:1px 0 5px; font-size:20px; line-height:1.15; letter-spacing:-.015em; }
     .step p { margin:0; color:var(--muted); font-size:16px; line-height:1.48; }
+    .sync-card {
+      margin-top:14px; padding:20px; border:1px solid var(--line);
+      border-radius:22px; background:var(--card);
+    }
+    .sync-card h2 { margin:0 0 13px; font-size:21px; letter-spacing:-.015em; }
+    .sync-card img { display:block; width:100%; height:auto; border-radius:12px; }
+    .sync-card p { margin:12px 0 0; color:var(--muted); font-size:16px; line-height:1.48; }
+    .sync-card strong { color:var(--text); }
     .tips {
       padding:20px; border:1px solid rgba(255,148,31,.26); border-radius:22px;
       background:linear-gradient(145deg,rgba(255,148,31,.1),rgba(255,148,31,.025));
@@ -101,7 +109,7 @@
       h1 { font-size:37px; }
       .device-card { padding:14px; gap:12px; }
       .device-copy h2 { font-size:20px; }
-      .device-copy p, .step p, .tips li { font-size:15px; }
+      .device-copy p, .step p, .sync-card p, .tips li { font-size:15px; }
     }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; }
@@ -141,6 +149,14 @@
         <div><h2>See your result</h2><p>FOX2 shows your current Fat Use Zone, then updates your daily pattern and Fat Use Score.</p></div>
       </section>
     </div>
+
+    <section class="sync-card" id="tap-to-sync" aria-labelledby="sync-title">
+      <h2 id="sync-title">Tap to sync</h2>
+      <img src="/home/tap-to-sync.webp" width="1080" height="720" loading="lazy"
+        alt="A phone tilted about 45 degrees, with its top edge held just below the square filter cover on the back of Fox 2.">
+      <p>Hold the top edge of your phone just below the square filter cover on the back of Fox 2. Tilt the phone about 45°, as shown, and hold it there until a link appears.</p>
+      <p>Open the link and find your new reading under <strong>Today</strong>. You can sync whether Fox 2 is on or off.</p>
+    </section>
 
     <div class="section-label">Before you measure</div>
     <section class="tips">
