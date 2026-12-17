@@ -98,11 +98,21 @@ h1, h2, h3 { line-height: 1.05; letter-spacing: -.04em; }
 .measurement-details p, .sync p { margin-top:12px; color:var(--muted); }
 .measurement-details h2 { font-size:clamp(26px,4vw,42px); }
 .measurement-details p { max-width:52ch; }
-.sync { border-top:1px solid var(--border); padding:42px 0 52px; }
+.sync {
+  border-top:1px solid var(--border);
+  padding:42px 0 52px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
+  gap:clamp(24px,4vw,48px);
+  align-items:center;
+}
 .sync p { max-width:59ch; }
+.sync-image { display:block; width:100%; height:auto; border-radius:16px; }
 .site-footer { border-top:1px solid var(--border); border-bottom:0; }
 .footer-inner { min-height:76px; }
 @media (max-width:760px) {
+  .sync { grid-template-columns:1fr; }
+  .sync-image { max-width:560px; }
   .page-width { width: calc(100% - 40px); }
   .hero { grid-template-columns:1fr; gap:28px; padding:42px 0; }
   .hero h1 { max-width:12ch; }
