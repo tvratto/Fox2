@@ -147,11 +147,31 @@
     return header;
   }
 
+  function measurementDiagnosticReading(payload, readings){
+    if(!/^[A-Za-z0-9_-]{32}$/.test(payload||'')||!readings.length) return null;
+    var bytes=atob(payload.replace(/-/g,'+').replace(/_/g,'/'));
+    if(bytes.charCodeAt(0)!==1||bytes.charCodeAt(1)>1) return null;
+    var u16=function(offset){return bytes.charCodeAt(offset)*256+bytes.charCodeAt(offset+1);};
+    if(u16(6)>40950||u16(8)>40950) return null;
+    var epoch=bytes.charCodeAt(2)*16777216+bytes.charCodeAt(3)*65536+
+              bytes.charCodeAt(4)*256+bytes.charCodeAt(5);
+    if(!epoch) return null;
+    // Legacy firmware stores local time in the RTC and clamps the graph's
+    // two-character base36 minute to 1295 after rounding to the nearest minute.
+    var minute=Math.min(Math.round((epoch%86400)/60),1295);
+    var timestamp=new Date((epoch-epoch%86400+minute*60)*1000).toISOString();
+    var latest=readings.reduce(function(previous,row){
+      return !previous||row.reading_ts>=previous.reading_ts?row:previous;
+    },null);
+    return latest.reading_ts===timestamp?latest:null;
+  }
+
   return {
     decode:decode,
     parseHeader:parseHeader,
     decodeMeasuredMask:decodeMeasuredMask,
     decodeRepresentedMinutes:decodeRepresentedMinutes,
     inferLegacyRepresentedMinutes:inferLegacyRepresentedMinutes,
+    measurementDiagnosticReading:measurementDiagnosticReading,
   };
 });

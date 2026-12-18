@@ -1934,7 +1934,23 @@
       });});
       var scoreRows=payloadDays.filter(function(day){return day.measured&&day.canonicalAuc!==null;}).map(function(day){return Object.assign({device_id:deviceId,patient_id:patient,clinic_id:clinic,day_date:day.localDate,auc_score:day.canonicalAuc,time_zone:timeMeta&&timeMeta.timeZone,time_basis:timeMeta&&timeMeta.timeBasis,payload_ver:payloadMeta.schemaLabel},Fox2DailyRecord.persistenceFields(day));});
       var writes=[];
-      if(readingRows.length) writes.push(fetch(SUPABASE_URL+'/rest/v1/readings?on_conflict=device_id,reading_ts',{method:'POST',headers:headers({Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(readingRows)}));
+      if(readingRows.length){
+        var saveReadings=fetch(SUPABASE_URL+'/rest/v1/readings?on_conflict=device_id,reading_ts',{method:'POST',headers:headers({Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(readingRows)});
+        var diagnostic=params.get('sd');
+        var diagnosticRow=Fox2PayloadCodec.measurementDiagnosticReading(diagnostic,readingRows);
+        if(diagnosticRow){
+          saveReadings=saveReadings.then(function(response){
+            if(!response.ok) return response;
+            return fetch(SUPABASE_URL+'/rest/v1/rpc/save_measurement_diagnostic',{
+              method:'POST',headers:headers(),body:JSON.stringify({
+                p_device_id:deviceId,p_reading_ts:diagnosticRow.reading_ts,
+                p_firmware:params.get('v'),p_payload:diagnostic
+              })
+            });
+          });
+        }
+        writes.push(saveReadings);
+      }
       if(scoreRows.length) writes.push(fetch(SUPABASE_URL+'/rest/v1/daily_scores?on_conflict=device_id,day_date',{method:'POST',headers:headers({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(scoreRows)}));
       var utcRows=readingRows.filter(function(row){return !!row.reading_utc_ts;});
       var latestUtc=utcRows.length?utcRows.reduce(function(latest,row){return !latest||row.reading_utc_ts>latest?row.reading_utc_ts:latest;},null):null;
