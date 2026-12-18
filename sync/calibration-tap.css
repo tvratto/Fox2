@@ -1,0 +1,135 @@
+#card.calibration-result {
+  --cal-text-muted: #b4b4bc;
+  --cal-line: #34343b;
+  width: min(100%, 720px);
+}
+
+.cal-details {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.cal-details h2 {
+  font-size: 1.25rem;
+  margin: 0 0 .4rem;
+}
+
+.cal-chart {
+  margin: .75rem 0;
+  padding: .85rem;
+  border: 1px solid var(--cal-line);
+  border-radius: .9rem;
+  background: #151519;
+}
+
+.cal-chart-caption,
+.cal-details .cal-no-curves {
+  color: var(--cal-text-muted);
+  font-size: .8125rem;
+}
+
+.cal-details .cal-no-curves {
+  max-width: none;
+  margin: .6rem 0;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.2rem;
+  margin: .75rem 0 .4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-series {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.cal-series svg {
+  width: 1.375rem;
+  height: .5rem;
+}
+
+.cal-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+}
+
+.cal-point {
+  min-width: 0;
+  border: 1px solid var(--cal-line);
+  border-radius: .9rem;
+  background: #151519;
+  padding: .85rem;
+}
+
+.cal-point h3 {
+  margin: 0 0 .65rem;
+  font-size: 1rem;
+}
+
+.cal-readings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0;
+}
+
+.cal-value dt {
+  color: var(--cal-text-muted);
+  font-size: .6875rem;
+}
+
+.cal-value dd {
+  font-variant-numeric: tabular-nums;
+  margin: .2rem 0 0;
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.cal-value:first-child dd {
+  font-weight: 700;
+}
+
+.cal-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: .25rem;
+  overflow: visible;
+}
+
+.cal-chart > svg text {
+  fill: var(--cal-text-muted);
+  font-size: 10px;
+}
+
+.cal-gridline {
+  stroke: var(--cal-line);
+  stroke-width: 1;
+}
+
+.cal-exposure {
+  stroke: #92929c;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.cal-curve {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cal-point .cal-no-trace {
+  margin: .9rem 0 0;
+  color: var(--cal-text-muted);
+  font-size: .8125rem;
+}
