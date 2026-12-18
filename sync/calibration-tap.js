@@ -34,7 +34,9 @@
       offset += 24 + 2 * count;
       return point;
     });
-    return {points, hasDate: Boolean(view.getUint32(9))};
+    const deviceId = Array.from(bytes.subarray(1, 7), byte =>
+      byte.toString(16).padStart(2, '0').toUpperCase()).join(':');
+    return {deviceId, points, hasDate: Boolean(view.getUint32(9))};
   }
 
   function describeMissingData({points, hasDate}) {
@@ -110,14 +112,16 @@
     return chart;
   }
 
-  function renderCalibration(card, {points}) {
+  function renderCalibration(card, {deviceId, points}) {
     if (card.querySelector('.cal-details')) return;
     card.classList.add('calibration-result');
     const details = element('section', 'cal-details');
     details.setAttribute('aria-labelledby', 'calibration-details-heading');
     const heading = element('h2', '', 'Calibration details');
     heading.id = 'calibration-details-heading';
-    details.append(heading);
+    const identification = element('p', 'cal-device-id', 'Device ID ');
+    identification.append(element('span', '', deviceId));
+    details.append(heading, identification);
 
     const sampled = points.filter(point => point.curve);
     if (sampled.length) {

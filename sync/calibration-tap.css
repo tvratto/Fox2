@@ -14,6 +14,19 @@
   margin: 0 0 .4rem;
 }
 
+.cal-details .cal-device-id {
+  max-width: none;
+  margin: 0 0 .75rem;
+  color: var(--cal-text-muted);
+  font-size: .875rem;
+}
+
+.cal-device-id span {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
 .cal-chart {
   margin: .75rem 0;
   padding: .85rem;
