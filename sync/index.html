@@ -29,10 +29,15 @@
     <p id="message">Keep this page open for a moment while your newest measurements are saved.</p>
     <button id="continue" type="button">Return to my results</button>
   </main>
+  <script src="calibration-tap.js"></script>
   <script>
     (function(){
       var handoffGeneration=2;
       var incoming=new URL(window.location.href);
+      if (incoming.hash.startsWith('#cal=')) {
+        window.saveFox2Calibration(incoming.hash.slice(5));
+        return;
+      }
       var params=new URLSearchParams(incoming.search);
       var deviceId=params.get('id')||'';
       var safeId=deviceId.replace(/[^A-Za-z0-9_-]/g,'');
