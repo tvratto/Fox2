@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Fox 2 Calibration Sync</title>
+<link rel="stylesheet" href="/home/site.css?v=29">
+<link rel="stylesheet" href="calibration.css">
+<script src="codec.js" defer></script>
+<script src="upload.js" defer></script>
+</head>
+<body>
+<main class="calibration">
+  <a class="brand" aria-label="Fox 2" href="/">FOX<span>2</span></a>
+  <h1>Sync calibration</h1>
+  <p id="status" role="status" aria-live="polite">Reading the calibration link…</p>
+
+  <dl id="summary" hidden>
+    <div><dt>Device</dt><dd id="device"></dd></div>
+    <div><dt>Firmware at sync</dt><dd id="firmware"></dd></div>
+    <div><dt>Calibrated</dt><dd id="date"></dd></div>
+  </dl>
+  <form id="sign-in" hidden>
+    <label>Staff email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button primary" type="submit">Sign in and save</button>
+  </form>
+  <button id="retry" class="button primary" type="button" hidden>Retry save</button>
+  <section id="curves" aria-labelledby="curves-title" hidden>
+    <h2 id="curves-title">Calibration curves</h2>
+    <div id="plots"></div>
+    <p>Lines show one-second average voltages. The dashed line marks exposure start.</p>
+  </section>
+</main>
+</body>
+</html>
