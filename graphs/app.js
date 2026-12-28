@@ -1926,6 +1926,9 @@
       if(!isCurrent) return true;
 
       var patient=params.get('p')||null,clinic=params.get('c')||null;
+      // The existing history stream contains Zone values, including averaged
+      // values for grouped readings. Supabase exposes the legacy ppm column
+      // as zone and attaches actual measured ppm through the diagnostic RPC.
       var readingRows=[];
       payloadDays.forEach(function(day){(day.readings||[]).forEach(function(reading){
         var localTs=day.localDate+'T'+String(Math.floor(reading.minute/60)).padStart(2,'0')+':'+String(reading.minute%60).padStart(2,'0')+':00.000Z';

@@ -7,6 +7,9 @@ const codec = require('./payload-codec');
 
 // Produced by MeasurementSync::encode for 12:35:42 local, represented as UTC.
 const diagnostic = 'AQFrJSieIvYkWwAsAFoBkAEs_4MAUgAT';
+// Produced by the version 2 firmware encoder for DA trace 283.
+const diagnosticWithPpm = 'AgFrMjzfH8QiZgAEADwBkAEs__UAawAaAAol';
+const daLatest = { reading_ts: '2026-12-28T10:42:00.000Z' };
 const latest = { reading_ts: '2026-12-18T12:36:00.000Z' };
 const older = { reading_ts: '2026-12-18T11:00:00.000Z' };
 
@@ -16,6 +19,15 @@ test('diagnostic is 36 URL characters and only matches the latest reading', () =
   assert.equal(codec.measurementDiagnosticReading(diagnostic, [older]), null);
   assert.equal(codec.measurementDiagnosticReading(diagnostic, [latest, { reading_ts: '2026-12-18T12:37:00.000Z' }]), null);
   assert.equal(codec.measurementDiagnosticReading('bad', [latest]), null);
+});
+
+test('version 2 carries measured ppm separately and matches the original reading', () => {
+  assert.equal(('&sd=' + diagnosticWithPpm).length, 40);
+  assert.equal(codec.measurementDiagnosticReading(diagnosticWithPpm, [older, daLatest]), daLatest);
+  assert.equal(codec.measurementDiagnosticReading(diagnosticWithPpm, [older]), null);
+  const bytes = Buffer.from(diagnosticWithPpm, 'base64url');
+  assert.equal(bytes.readUIntBE(24, 3) / 1000, 2.597);
+  assert.equal(codec.measurementDiagnosticReading(diagnosticWithPpm.slice(0, 32), [daLatest]), null);
 });
 
 test('normal sync saves the reading before attaching its diagnostic', async () => {
@@ -44,6 +56,18 @@ test('normal sync saves the reading before attaching its diagnostic', async () =
   assert.ok(readingWrite >= 0 && diagnosticWrite > readingWrite);
   assert.deepEqual(JSON.parse(calls[diagnosticWrite].options.body), {
     p_device_id: deviceId, p_reading_ts: latest.reading_ts, p_firmware: '3.849', p_payload: diagnostic
+  });
+  calls.length = 0;
+  context.params.set('sd', diagnosticWithPpm);
+  context.params.set('v', '3.883');
+  context.payloadDays = [{ localDate: '2026-12-28', readings: [{ minute: 642, value: 5 }] }];
+  context.latestMeasurementIso = () => daLatest.reading_ts;
+  assert.equal(await run(), true);
+  const daReadings = calls.find(({ url }) => url.includes('/readings?'));
+  assert.equal(JSON.parse(daReadings.options.body)[0].ppm, 5);
+  const daDiagnostic = calls.find(({ url }) => url.endsWith('/rpc/save_measurement_diagnostic'));
+  assert.deepEqual(JSON.parse(daDiagnostic.options.body), {
+    p_device_id: deviceId, p_reading_ts: daLatest.reading_ts, p_firmware: '3.883', p_payload: diagnosticWithPpm
   });
   calls.length = 0;
   context.params.delete('sd');
