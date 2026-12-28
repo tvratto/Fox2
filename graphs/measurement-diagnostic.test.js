@@ -79,3 +79,19 @@ test('normal sync saves the reading before attaching its diagnostic', async () =
   assert.equal(await run(), true);
   assert.equal(calls.length, 0);
 });
+
+test('version 3 carries the signed BVAR baseline difference without changing ppm', () => {
+  const cases = [
+    ['AwFrMjzfH8UiZgAEADwBkAEs__UAawAaAAol___W', -42],
+    ['AwFrMjzfH8UiZgAEADwBkAEs__UAawAaAAolAAAh', 33],
+    ['AwFrMjzfH8UiZgAEADwBkAEs__UAawAaAAolgAAA', -8388608]
+  ];
+  for (const [payload, signedTenths] of cases) {
+    assert.equal(('&sd=' + payload).length, 44);
+    assert.equal(codec.measurementDiagnosticReading(payload, [older, daLatest]), daLatest);
+    const bytes = Buffer.from(payload, 'base64url');
+    assert.equal(bytes.readUIntBE(24, 3), 2597);
+    assert.equal(bytes.readIntBE(27, 3), signedTenths);
+    assert.equal(codec.measurementDiagnosticReading(payload.slice(0, 36), [daLatest]), null);
+  }
+});

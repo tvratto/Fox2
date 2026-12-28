@@ -148,10 +148,10 @@
   }
 
   function measurementDiagnosticReading(payload, readings){
-    if(!/^(?:[A-Za-z0-9_-]{32}|[A-Za-z0-9_-]{36})$/.test(payload||'')||!readings.length) return null;
+    if(!/^(?:[A-Za-z0-9_-]{32}|[A-Za-z0-9_-]{36}|[A-Za-z0-9_-]{40})$/.test(payload||'')||!readings.length) return null;
     var bytes=atob(payload.replace(/-/g,'+').replace(/_/g,'/'));
     var version=bytes.charCodeAt(0);
-    if(version!==(bytes.length===24?1:2)||bytes.charCodeAt(1)>1) return null;
+    if(version!==(bytes.length-21)/3||bytes.charCodeAt(1)>1) return null;
     var u16=function(offset){return bytes.charCodeAt(offset)*256+bytes.charCodeAt(offset+1);};
     if(u16(6)>40950||u16(8)>40950) return null;
     var epoch=bytes.charCodeAt(2)*16777216+bytes.charCodeAt(3)*65536+
